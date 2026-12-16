@@ -38,9 +38,9 @@ return result;
 
 function normalize_ExpectedValue(value: unknown): unknown {
 let result = value;
-if (validators.branch_51(value)) result = normalize_7(result);
-else if (validators.branch_52(value)) result = normalize_8(result);
-else if (validators.branch_53(value)) result = normalize_9(result);
+if (validators.branch_52(value)) result = normalize_7(result);
+else if (validators.branch_53(value)) result = normalize_8(result);
+else if (validators.branch_54(value)) result = normalize_9(result);
 return result;
 }
 
@@ -169,8 +169,8 @@ return result;
 
 function normalize_19(value: unknown): unknown {
 let result = value;
-if (validators.branch_54(value)) result = normalize_20(result);
-else if (validators.branch_55(value)) result = normalize_21(result);
+if (validators.branch_55(value)) result = normalize_20(result);
+else if (validators.branch_56(value)) result = normalize_21(result);
 return result;
 }
 
@@ -399,8 +399,8 @@ return result;
 
 function normalize_ControlPolicy(value: unknown): unknown {
 let result = value;
-if (validators.branch_57(value)) result = normalize_52(result);
-else if (validators.branch_58(value)) result = normalize_53(result);
+if (validators.branch_58(value)) result = normalize_52(result);
+else if (validators.branch_59(value)) result = normalize_53(result);
 return result;
 }
 
@@ -415,8 +415,8 @@ return result;
 
 function normalize_50(value: unknown): unknown {
 let result = value;
-if (validators.branch_56(value)) result = normalize_51(result);
-else if (validators.branch_59(value)) result = normalize_54(result);
+if (validators.branch_57(value)) result = normalize_51(result);
+else if (validators.branch_60(value)) result = normalize_54(result);
 return result;
 }
 
@@ -634,8 +634,8 @@ return result;
 
 function normalize_80(value: unknown): unknown {
 let result = value;
-if (validators.branch_60(value)) result = normalize_81(result);
-else if (validators.branch_61(value)) result = normalize_88(result);
+if (validators.branch_61(value)) result = normalize_81(result);
+else if (validators.branch_62(value)) result = normalize_88(result);
 return result;
 }
 
@@ -740,8 +740,8 @@ return result;
 
 function normalize_99(value: unknown): unknown {
 let result = value;
-if (validators.branch_65(value)) result = normalize_100(result);
-else if (validators.branch_66(value)) result = normalize_106(result);
+if (validators.branch_66(value)) result = normalize_100(result);
+else if (validators.branch_67(value)) result = normalize_106(result);
 return result;
 }
 
@@ -833,9 +833,9 @@ return result;
 
 function normalize_DebugRuleEffect(value: unknown): unknown {
 let result = value;
-if (validators.branch_63(value)) result = normalize_93(result);
-else if (validators.branch_64(value)) result = normalize_95(result);
-else if (validators.branch_67(value)) result = normalize_110(result);
+if (validators.branch_64(value)) result = normalize_93(result);
+else if (validators.branch_65(value)) result = normalize_95(result);
+else if (validators.branch_68(value)) result = normalize_110(result);
 return result;
 }
 
@@ -912,8 +912,8 @@ return result;
 
 function normalize_90(value: unknown): unknown {
 let result = value;
-if (validators.branch_62(value)) result = normalize_91(result);
-else if (validators.branch_68(value)) result = normalize_123(result);
+if (validators.branch_63(value)) result = normalize_91(result);
+else if (validators.branch_69(value)) result = normalize_123(result);
 return result;
 }
 
@@ -1187,8 +1187,8 @@ return result;
 
 function normalize_152(value: unknown): unknown {
 let result = value;
-if (validators.branch_69(value)) result = normalize_153(result);
-else if (validators.branch_70(value)) result = normalize_154(result);
+if (validators.branch_70(value)) result = normalize_153(result);
+else if (validators.branch_71(value)) result = normalize_154(result);
 return result;
 }
 
@@ -1234,8 +1234,8 @@ return result;
 
 function normalize_157(value: unknown): unknown {
 let result = value;
-if (validators.branch_71(value)) result = normalize_158(result);
-else if (validators.branch_72(value)) result = normalize_161(result);
+if (validators.branch_72(value)) result = normalize_158(result);
+else if (validators.branch_73(value)) result = normalize_161(result);
 return result;
 }
 
@@ -1296,8 +1296,8 @@ return result;
 
 function normalize_170(value: unknown): unknown {
 let result = value;
-if (validators.branch_73(value)) result = normalize_171(result);
-else if (validators.branch_74(value)) result = normalize_172(result);
+if (validators.branch_74(value)) result = normalize_171(result);
+else if (validators.branch_75(value)) result = normalize_172(result);
 return result;
 }
 
@@ -1332,8 +1332,8 @@ return result;
 
 function normalize_178(value: unknown): unknown {
 let result = value;
-if (validators.branch_75(value)) result = normalize_179(result);
-else if (validators.branch_76(value)) result = normalize_180(result);
+if (validators.branch_76(value)) result = normalize_179(result);
+else if (validators.branch_77(value)) result = normalize_180(result);
 return result;
 }
 
@@ -1382,8 +1382,8 @@ return result;
 
 function normalize_184(value: unknown): unknown {
 let result = value;
-if (validators.branch_77(value)) result = normalize_185(result);
-else if (validators.branch_78(value)) result = normalize_186(result);
+if (validators.branch_78(value)) result = normalize_185(result);
+else if (validators.branch_79(value)) result = normalize_186(result);
 return result;
 }
 
@@ -1605,8 +1605,8 @@ return result;
 
 function normalize_205(value: unknown): unknown {
 let result = value;
-if (validators.branch_80(value)) result = normalize_206(result);
-else if (validators.branch_81(value)) result = normalize_217(result);
+if (validators.branch_81(value)) result = normalize_206(result);
+else if (validators.branch_82(value)) result = normalize_217(result);
 return result;
 }
 
@@ -1653,8 +1653,8 @@ return result;
 
 function normalize_196(value: unknown): unknown {
 let result = value;
-if (validators.branch_79(value)) result = normalize_197(result);
-else if (validators.branch_82(value)) result = normalize_219(result);
+if (validators.branch_80(value)) result = normalize_197(result);
+else if (validators.branch_83(value)) result = normalize_219(result);
 return result;
 }
 
@@ -2390,8 +2390,8 @@ return result;
 
 function normalize_317(value: unknown): unknown {
 let result = value;
-if (validators.branch_83(value)) result = normalize_318(result);
-else if (validators.branch_84(value)) result = normalize_319(result);
+if (validators.branch_84(value)) result = normalize_318(result);
+else if (validators.branch_85(value)) result = normalize_319(result);
 return result;
 }
 
@@ -2473,8 +2473,8 @@ return result;
 
 function normalize_329(value: unknown): unknown {
 let result = value;
-if (validators.branch_85(value)) result = normalize_330(result);
-else if (validators.branch_86(value)) result = normalize_331(result);
+if (validators.branch_86(value)) result = normalize_330(result);
+else if (validators.branch_87(value)) result = normalize_331(result);
 return result;
 }
 
@@ -2561,8 +2561,8 @@ return result;
 
 function normalize_342(value: unknown): unknown {
 let result = value;
-if (validators.branch_87(value)) result = normalize_343(result);
-else if (validators.branch_88(value)) result = normalize_344(result);
+if (validators.branch_88(value)) result = normalize_343(result);
+else if (validators.branch_89(value)) result = normalize_344(result);
 return result;
 }
 
@@ -2847,14 +2847,8 @@ result = object;
 return result;
 }
 
-function normalize_381(value: unknown): unknown {
-let result = value;
-return result;
-}
-
 function normalize_384(value: unknown): unknown {
-let result = value;
-return result;
+return normalize_MouseButton(value);
 }
 
 function normalize_385(value: unknown): unknown {
@@ -2862,52 +2856,34 @@ let result = value;
 return result;
 }
 
-function normalize_DomRead(value: unknown): unknown {
+function normalize_383(value: unknown): unknown {
 let result = value;
+if (validators.branch_90(value)) result = normalize_384(result);
+else if (validators.branch_91(value)) result = normalize_385(result);
 return result;
 }
 
 function normalize_386(value: unknown): unknown {
-return normalize_DomRead(value);
+let result = value;
+return result;
+}
+
+function normalize_RawMouseKind(value: unknown): unknown {
+let result = value;
+return result;
 }
 
 function normalize_387(value: unknown): unknown {
-let result = value;
-return result;
+return normalize_RawMouseKind(value);
 }
 
-function normalize_ReadField(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["attribute"] === null) delete object["attribute"];
-if (Object.hasOwn(object, "attribute")) object["attribute"] = normalize_384(object["attribute"]);
-if (Object.hasOwn(object, "key")) object["key"] = normalize_385(object["key"]);
-if (Object.hasOwn(object, "read")) object["read"] = normalize_386(object["read"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_387(object["selector"]);
-result = object;
-}
-return result;
-}
-
-function normalize_383(value: unknown): unknown {
-return normalize_ReadField(value);
-}
-
-function normalize_382(value: unknown): unknown {
-let result = value;
-if (Array.isArray(result)) result = result.map(normalize_383);
-return result;
+function normalize_389(value: unknown): unknown {
+return normalize_KeyModifier(value);
 }
 
 function normalize_388(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_389(value: unknown): unknown {
-let result = value;
+if (Array.isArray(result)) result = result.map(normalize_389);
 return result;
 }
 
@@ -2921,44 +2897,46 @@ let result = value;
 return result;
 }
 
+function normalize_RawMouseAction(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["button"] === null) delete object["button"];
+if (Object.hasOwn(object, "button")) object["button"] = normalize_383(object["button"]);
+if (object["click_count"] === null) delete object["click_count"];
+if (Object.hasOwn(object, "click_count")) object["click_count"] = normalize_386(object["click_count"]);
+if (Object.hasOwn(object, "kind")) object["kind"] = normalize_387(object["kind"]);
+if (object["modifiers"] === null) delete object["modifiers"];
+if (Object.hasOwn(object, "modifiers")) object["modifiers"] = normalize_388(object["modifiers"]);
+if (Object.hasOwn(object, "x")) object["x"] = normalize_390(object["x"]);
+if (Object.hasOwn(object, "y")) object["y"] = normalize_391(object["y"]);
+result = object;
+}
+return result;
+}
+
+function normalize_382(value: unknown): unknown {
+return normalize_RawMouseAction(value);
+}
+
+function normalize_381(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_382);
+return result;
+}
+
 function normalize_392(value: unknown): unknown {
 let result = value;
 return result;
 }
 
+function normalize_394(value: unknown): unknown {
+return normalize_ActionExpectation(value);
+}
+
 function normalize_393(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_394(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_ReadParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["context_id"] === null) delete object["context_id"];
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_381(object["context_id"]);
-if (object["fields"] === null) delete object["fields"];
-if (Object.hasOwn(object, "fields")) object["fields"] = normalize_382(object["fields"]);
-if (object["max_bytes"] === null) delete object["max_bytes"];
-if (Object.hasOwn(object, "max_bytes")) object["max_bytes"] = normalize_388(object["max_bytes"]);
-if (object["max_nodes"] === null) delete object["max_nodes"];
-if (Object.hasOwn(object, "max_nodes")) object["max_nodes"] = normalize_389(object["max_nodes"]);
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_390(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_391(object["selector"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_392(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_393(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_394(object["timeout_ms"]);
-result = object;
-}
+if (Array.isArray(result)) result = result.map(normalize_394);
 return result;
 }
 
@@ -2972,18 +2950,6 @@ let result = value;
 return result;
 }
 
-function normalize_RecordAwaitParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_395(object["session_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_396(object["timeout_ms"]);
-result = object;
-}
-return result;
-}
-
 function normalize_397(value: unknown): unknown {
 let result = value;
 return result;
@@ -2994,17 +2960,25 @@ let result = value;
 return result;
 }
 
+function normalize_RawMouseParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "actions")) object["actions"] = normalize_381(object["actions"]);
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_392(object["context_id"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_393(object["expect"]);
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_395(object["observation_id"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_396(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_397(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_398(object["timeout_ms"]);
+result = object;
+}
+return result;
+}
+
 function normalize_399(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_400(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_401(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -3014,43 +2988,47 @@ let result = value;
 return result;
 }
 
-function normalize_RecordStartParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["max_page_tokens"] === null) delete object["max_page_tokens"];
-if (Object.hasOwn(object, "max_page_tokens")) object["max_page_tokens"] = normalize_397(object["max_page_tokens"]);
-if (object["purpose"] === null) delete object["purpose"];
-if (Object.hasOwn(object, "purpose")) object["purpose"] = normalize_398(object["purpose"]);
-if (object["redact_values"] === null) delete object["redact_values"];
-if (Object.hasOwn(object, "redact_values")) object["redact_values"] = normalize_399(object["redact_values"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_400(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_401(object["tab_id"]);
-if (object["url"] === null) delete object["url"];
-if (Object.hasOwn(object, "url")) object["url"] = normalize_402(object["url"]);
-result = object;
-}
-return result;
-}
-
 function normalize_403(value: unknown): unknown {
 let result = value;
 return result;
 }
 
-function normalize_RecordStopParams(value: unknown): unknown {
+function normalize_DomRead(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_404(value: unknown): unknown {
+return normalize_DomRead(value);
+}
+
+function normalize_405(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_ReadField(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_403(object["session_id"]);
+if (object["attribute"] === null) delete object["attribute"];
+if (Object.hasOwn(object, "attribute")) object["attribute"] = normalize_402(object["attribute"]);
+if (Object.hasOwn(object, "key")) object["key"] = normalize_403(object["key"]);
+if (Object.hasOwn(object, "read")) object["read"] = normalize_404(object["read"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_405(object["selector"]);
 result = object;
 }
 return result;
 }
 
-function normalize_404(value: unknown): unknown {
+function normalize_401(value: unknown): unknown {
+return normalize_ReadField(value);
+}
+
+function normalize_400(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_401);
 return result;
 }
 
@@ -3059,19 +3037,13 @@ let result = value;
 return result;
 }
 
-function normalize_405(value: unknown): unknown {
+function normalize_407(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_406);
 return result;
 }
 
 function normalize_408(value: unknown): unknown {
-return normalize_ActionExpectation(value);
-}
-
-function normalize_407(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_408);
 return result;
 }
 
@@ -3095,13 +3067,57 @@ let result = value;
 return result;
 }
 
+function normalize_ReadParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["context_id"] === null) delete object["context_id"];
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_399(object["context_id"]);
+if (object["fields"] === null) delete object["fields"];
+if (Object.hasOwn(object, "fields")) object["fields"] = normalize_400(object["fields"]);
+if (object["max_bytes"] === null) delete object["max_bytes"];
+if (Object.hasOwn(object, "max_bytes")) object["max_bytes"] = normalize_406(object["max_bytes"]);
+if (object["max_nodes"] === null) delete object["max_nodes"];
+if (Object.hasOwn(object, "max_nodes")) object["max_nodes"] = normalize_407(object["max_nodes"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_408(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_409(object["selector"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_410(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_411(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_412(object["timeout_ms"]);
+result = object;
+}
+return result;
+}
+
 function normalize_413(value: unknown): unknown {
 let result = value;
 return result;
 }
 
+function normalize_414(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_RecordAwaitParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_413(object["session_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_414(object["timeout_ms"]);
+result = object;
+}
+return result;
+}
+
 function normalize_415(value: unknown): unknown {
-return normalize_WaitUntil(value);
+let result = value;
+return result;
 }
 
 function normalize_416(value: unknown): unknown {
@@ -3109,31 +3125,41 @@ let result = value;
 return result;
 }
 
-function normalize_414(value: unknown): unknown {
+function normalize_417(value: unknown): unknown {
 let result = value;
-if (validators.branch_89(value)) result = normalize_415(result);
-else if (validators.branch_90(value)) result = normalize_416(result);
 return result;
 }
 
-function normalize_ReloadParams(value: unknown): unknown {
+function normalize_418(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_419(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_420(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_RecordStartParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_404(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_405(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_407(object["expect"]);
-if (object["hard"] === null) delete object["hard"];
-if (Object.hasOwn(object, "hard")) object["hard"] = normalize_409(object["hard"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_410(object["observation_id"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_411(object["session_id"]);
+if (object["max_page_tokens"] === null) delete object["max_page_tokens"];
+if (Object.hasOwn(object, "max_page_tokens")) object["max_page_tokens"] = normalize_415(object["max_page_tokens"]);
+if (object["purpose"] === null) delete object["purpose"];
+if (Object.hasOwn(object, "purpose")) object["purpose"] = normalize_416(object["purpose"]);
+if (object["redact_values"] === null) delete object["redact_values"];
+if (Object.hasOwn(object, "redact_values")) object["redact_values"] = normalize_417(object["redact_values"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_418(object["session_id"]);
 if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_412(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_413(object["timeout_ms"]);
-if (object["wait_until"] === null) delete object["wait_until"];
-if (Object.hasOwn(object, "wait_until")) object["wait_until"] = normalize_414(object["wait_until"]);
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_419(object["tab_id"]);
+if (object["url"] === null) delete object["url"];
+if (Object.hasOwn(object, "url")) object["url"] = normalize_420(object["url"]);
 result = object;
 }
 return result;
@@ -3144,12 +3170,17 @@ let result = value;
 return result;
 }
 
-function normalize_422(value: unknown): unknown {
+function normalize_RecordStopParams(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_421(object["session_id"]);
+result = object;
+}
 return result;
 }
 
-function normalize_423(value: unknown): unknown {
+function normalize_422(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -3159,54 +3190,29 @@ let result = value;
 return result;
 }
 
-function normalize_425(value: unknown): unknown {
+function normalize_423(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_424);
 return result;
 }
 
 function normalize_426(value: unknown): unknown {
+return normalize_ActionExpectation(value);
+}
+
+function normalize_425(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_426);
 return result;
-}
-
-function normalize_HelpCompletionCondition(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["selector_exists"] === null) delete object["selector_exists"];
-if (Object.hasOwn(object, "selector_exists")) object["selector_exists"] = normalize_421(object["selector_exists"]);
-if (object["selector_missing"] === null) delete object["selector_missing"];
-if (Object.hasOwn(object, "selector_missing")) object["selector_missing"] = normalize_422(object["selector_missing"]);
-if (object["text_exists"] === null) delete object["text_exists"];
-if (Object.hasOwn(object, "text_exists")) object["text_exists"] = normalize_423(object["text_exists"]);
-if (object["text_missing"] === null) delete object["text_missing"];
-if (Object.hasOwn(object, "text_missing")) object["text_missing"] = normalize_424(object["text_missing"]);
-if (object["url_contains"] === null) delete object["url_contains"];
-if (Object.hasOwn(object, "url_contains")) object["url_contains"] = normalize_425(object["url_contains"]);
-if (object["url_matches"] === null) delete object["url_matches"];
-if (Object.hasOwn(object, "url_matches")) object["url_matches"] = normalize_426(object["url_matches"]);
-result = object;
-}
-return result;
-}
-
-function normalize_420(value: unknown): unknown {
-return normalize_HelpCompletionCondition(value);
-}
-
-function normalize_419(value: unknown): unknown {
-let result = value;
-if (Array.isArray(result)) result = result.map(normalize_420);
-return result;
-}
-
-function normalize_428(value: unknown): unknown {
-return normalize_HelpCompletionCondition(value);
 }
 
 function normalize_427(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_428);
+return result;
+}
+
+function normalize_428(value: unknown): unknown {
+let result = value;
 return result;
 }
 
@@ -3215,34 +3221,8 @@ let result = value;
 return result;
 }
 
-function normalize_HelpCompletionCriteria(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["all"] === null) delete object["all"];
-if (Object.hasOwn(object, "all")) object["all"] = normalize_419(object["all"]);
-if (object["any"] === null) delete object["any"];
-if (Object.hasOwn(object, "any")) object["any"] = normalize_427(object["any"]);
-if (object["stable_for_ms"] === null) delete object["stable_for_ms"];
-if (Object.hasOwn(object, "stable_for_ms")) object["stable_for_ms"] = normalize_429(object["stable_for_ms"]);
-result = object;
-}
-return result;
-}
-
-function normalize_418(value: unknown): unknown {
-return normalize_HelpCompletionCriteria(value);
-}
-
 function normalize_430(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_417(value: unknown): unknown {
-let result = value;
-if (validators.branch_91(value)) result = normalize_418(result);
-else if (validators.branch_92(value)) result = normalize_430(result);
 return result;
 }
 
@@ -3251,51 +3231,42 @@ let result = value;
 return result;
 }
 
-function normalize_432(value: unknown): unknown {
-let result = value;
-return result;
-}
-
 function normalize_433(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_436(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_437(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_HelpTarget(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_436(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_437(object["selector"]);
-result = object;
-}
-return result;
-}
-
-function normalize_435(value: unknown): unknown {
-return normalize_HelpTarget(value);
+return normalize_WaitUntil(value);
 }
 
 function normalize_434(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_435);
 return result;
 }
 
-function normalize_438(value: unknown): unknown {
+function normalize_432(value: unknown): unknown {
 let result = value;
+if (validators.branch_92(value)) result = normalize_433(result);
+else if (validators.branch_93(value)) result = normalize_434(result);
+return result;
+}
+
+function normalize_ReloadParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_422(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_423(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_425(object["expect"]);
+if (object["hard"] === null) delete object["hard"];
+if (Object.hasOwn(object, "hard")) object["hard"] = normalize_427(object["hard"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_428(object["observation_id"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_429(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_430(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_431(object["timeout_ms"]);
+if (object["wait_until"] === null) delete object["wait_until"];
+if (Object.hasOwn(object, "wait_until")) object["wait_until"] = normalize_432(object["wait_until"]);
+result = object;
+}
 return result;
 }
 
@@ -3304,28 +3275,12 @@ let result = value;
 return result;
 }
 
-function normalize_RequestHelpParams(value: unknown): unknown {
+function normalize_440(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["completion_criteria"] === null) delete object["completion_criteria"];
-if (Object.hasOwn(object, "completion_criteria")) object["completion_criteria"] = normalize_417(object["completion_criteria"]);
-if (Object.hasOwn(object, "prompt")) object["prompt"] = normalize_431(object["prompt"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_432(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_433(object["tab_id"]);
-if (object["targets"] === null) delete object["targets"];
-if (Object.hasOwn(object, "targets")) object["targets"] = normalize_434(object["targets"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_438(object["timeout_ms"]);
-if (object["title"] === null) delete object["title"];
-if (Object.hasOwn(object, "title")) object["title"] = normalize_439(object["title"]);
-result = object;
-}
 return result;
 }
 
-function normalize_440(value: unknown): unknown {
+function normalize_441(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -3335,34 +3290,79 @@ let result = value;
 return result;
 }
 
-function normalize_441(value: unknown): unknown {
+function normalize_443(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_442);
 return result;
 }
 
 function normalize_444(value: unknown): unknown {
-return normalize_ActionExpectation(value);
+let result = value;
+return result;
 }
 
-function normalize_443(value: unknown): unknown {
+function normalize_HelpCompletionCondition(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_444);
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["selector_exists"] === null) delete object["selector_exists"];
+if (Object.hasOwn(object, "selector_exists")) object["selector_exists"] = normalize_439(object["selector_exists"]);
+if (object["selector_missing"] === null) delete object["selector_missing"];
+if (Object.hasOwn(object, "selector_missing")) object["selector_missing"] = normalize_440(object["selector_missing"]);
+if (object["text_exists"] === null) delete object["text_exists"];
+if (Object.hasOwn(object, "text_exists")) object["text_exists"] = normalize_441(object["text_exists"]);
+if (object["text_missing"] === null) delete object["text_missing"];
+if (Object.hasOwn(object, "text_missing")) object["text_missing"] = normalize_442(object["text_missing"]);
+if (object["url_contains"] === null) delete object["url_contains"];
+if (Object.hasOwn(object, "url_contains")) object["url_contains"] = normalize_443(object["url_contains"]);
+if (object["url_matches"] === null) delete object["url_matches"];
+if (Object.hasOwn(object, "url_matches")) object["url_matches"] = normalize_444(object["url_matches"]);
+result = object;
+}
 return result;
+}
+
+function normalize_438(value: unknown): unknown {
+return normalize_HelpCompletionCondition(value);
+}
+
+function normalize_437(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_438);
+return result;
+}
+
+function normalize_446(value: unknown): unknown {
+return normalize_HelpCompletionCondition(value);
 }
 
 function normalize_445(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_ScreenshotScope(value: unknown): unknown {
-let result = value;
+if (Array.isArray(result)) result = result.map(normalize_446);
 return result;
 }
 
 function normalize_447(value: unknown): unknown {
-return normalize_ScreenshotScope(value);
+let result = value;
+return result;
+}
+
+function normalize_HelpCompletionCriteria(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["all"] === null) delete object["all"];
+if (Object.hasOwn(object, "all")) object["all"] = normalize_437(object["all"]);
+if (object["any"] === null) delete object["any"];
+if (Object.hasOwn(object, "any")) object["any"] = normalize_445(object["any"]);
+if (object["stable_for_ms"] === null) delete object["stable_for_ms"];
+if (Object.hasOwn(object, "stable_for_ms")) object["stable_for_ms"] = normalize_447(object["stable_for_ms"]);
+result = object;
+}
+return result;
+}
+
+function normalize_436(value: unknown): unknown {
+return normalize_HelpCompletionCriteria(value);
 }
 
 function normalize_448(value: unknown): unknown {
@@ -3370,10 +3370,10 @@ let result = value;
 return result;
 }
 
-function normalize_446(value: unknown): unknown {
+function normalize_435(value: unknown): unknown {
 let result = value;
-if (validators.branch_93(value)) result = normalize_447(result);
-else if (validators.branch_94(value)) result = normalize_448(result);
+if (validators.branch_94(value)) result = normalize_436(result);
+else if (validators.branch_95(value)) result = normalize_448(result);
 return result;
 }
 
@@ -3392,37 +3392,6 @@ let result = value;
 return result;
 }
 
-function normalize_ScreenshotFullPageParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_440(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_441(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_443(object["expect"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_445(object["observation_id"]);
-if (object["scope"] === null) delete object["scope"];
-if (Object.hasOwn(object, "scope")) object["scope"] = normalize_446(object["scope"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_449(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_450(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_451(object["timeout_ms"]);
-result = object;
-}
-return result;
-}
-
-function normalize_452(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_453(value: unknown): unknown {
-let result = value;
-return result;
-}
-
 function normalize_454(value: unknown): unknown {
 let result = value;
 return result;
@@ -3433,19 +3402,26 @@ let result = value;
 return result;
 }
 
-function normalize_ScreenshotParams(value: unknown): unknown {
+function normalize_HelpTarget(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (object["context_id"] === null) delete object["context_id"];
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_452(object["context_id"]);
 if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_453(object["ref"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_454(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_455(object["tab_id"]);
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_454(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_455(object["selector"]);
 result = object;
 }
+return result;
+}
+
+function normalize_453(value: unknown): unknown {
+return normalize_HelpTarget(value);
+}
+
+function normalize_452(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_453);
 return result;
 }
 
@@ -3459,24 +3435,28 @@ let result = value;
 return result;
 }
 
-function normalize_458(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_ScreenshotReadParams(value: unknown): unknown {
+function normalize_RequestHelpParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "capture_id")) object["capture_id"] = normalize_456(object["capture_id"]);
-if (Object.hasOwn(object, "offset")) object["offset"] = normalize_457(object["offset"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_458(object["session_id"]);
+if (object["completion_criteria"] === null) delete object["completion_criteria"];
+if (Object.hasOwn(object, "completion_criteria")) object["completion_criteria"] = normalize_435(object["completion_criteria"]);
+if (Object.hasOwn(object, "prompt")) object["prompt"] = normalize_449(object["prompt"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_450(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_451(object["tab_id"]);
+if (object["targets"] === null) delete object["targets"];
+if (Object.hasOwn(object, "targets")) object["targets"] = normalize_452(object["targets"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_456(object["timeout_ms"]);
+if (object["title"] === null) delete object["title"];
+if (Object.hasOwn(object, "title")) object["title"] = normalize_457(object["title"]);
 result = object;
 }
 return result;
 }
 
-function normalize_459(value: unknown): unknown {
+function normalize_458(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -3486,19 +3466,19 @@ let result = value;
 return result;
 }
 
-function normalize_ScreenshotReleaseParams(value: unknown): unknown {
+function normalize_459(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "capture_id")) object["capture_id"] = normalize_459(object["capture_id"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_460(object["session_id"]);
-result = object;
-}
+if (Array.isArray(result)) result = result.map(normalize_460);
 return result;
+}
+
+function normalize_462(value: unknown): unknown {
+return normalize_ActionExpectation(value);
 }
 
 function normalize_461(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_462);
 return result;
 }
 
@@ -3507,24 +3487,24 @@ let result = value;
 return result;
 }
 
-function normalize_462(value: unknown): unknown {
+function normalize_ScreenshotScope(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_463);
 return result;
 }
 
 function normalize_465(value: unknown): unknown {
-return normalize_ActionExpectation(value);
-}
-
-function normalize_464(value: unknown): unknown {
-let result = value;
-if (Array.isArray(result)) result = result.map(normalize_465);
-return result;
+return normalize_ScreenshotScope(value);
 }
 
 function normalize_466(value: unknown): unknown {
 let result = value;
+return result;
+}
+
+function normalize_464(value: unknown): unknown {
+let result = value;
+if (validators.branch_96(value)) result = normalize_465(result);
+else if (validators.branch_97(value)) result = normalize_466(result);
 return result;
 }
 
@@ -3543,6 +3523,27 @@ let result = value;
 return result;
 }
 
+function normalize_ScreenshotFullPageParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_458(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_459(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_461(object["expect"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_463(object["observation_id"]);
+if (object["scope"] === null) delete object["scope"];
+if (Object.hasOwn(object, "scope")) object["scope"] = normalize_464(object["scope"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_467(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_468(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_469(object["timeout_ms"]);
+result = object;
+}
+return result;
+}
+
 function normalize_470(value: unknown): unknown {
 let result = value;
 return result;
@@ -3553,31 +3554,29 @@ let result = value;
 return result;
 }
 
-function normalize_ScrollToParams(value: unknown): unknown {
+function normalize_472(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_461(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_462(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_464(object["expect"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_466(object["observation_id"]);
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_467(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_468(object["selector"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_469(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_470(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_471(object["timeout_ms"]);
-result = object;
-}
 return result;
 }
 
-function normalize_472(value: unknown): unknown {
+function normalize_473(value: unknown): unknown {
 let result = value;
+return result;
+}
+
+function normalize_ScreenshotParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["context_id"] === null) delete object["context_id"];
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_470(object["context_id"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_471(object["ref"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_472(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_473(object["tab_id"]);
+result = object;
+}
 return result;
 }
 
@@ -3586,19 +3585,25 @@ let result = value;
 return result;
 }
 
-function normalize_473(value: unknown): unknown {
+function normalize_475(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_474);
 return result;
 }
 
 function normalize_476(value: unknown): unknown {
-return normalize_ActionExpectation(value);
+let result = value;
+return result;
 }
 
-function normalize_475(value: unknown): unknown {
+function normalize_ScreenshotReadParams(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_476);
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "capture_id")) object["capture_id"] = normalize_474(object["capture_id"]);
+if (Object.hasOwn(object, "offset")) object["offset"] = normalize_475(object["offset"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_476(object["session_id"]);
+result = object;
+}
 return result;
 }
 
@@ -3612,12 +3617,18 @@ let result = value;
 return result;
 }
 
-function normalize_479(value: unknown): unknown {
+function normalize_ScreenshotReleaseParams(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "capture_id")) object["capture_id"] = normalize_477(object["capture_id"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_478(object["session_id"]);
+result = object;
+}
 return result;
 }
 
-function normalize_480(value: unknown): unknown {
+function normalize_479(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -3627,8 +3638,19 @@ let result = value;
 return result;
 }
 
+function normalize_480(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_481);
+return result;
+}
+
+function normalize_483(value: unknown): unknown {
+return normalize_ActionExpectation(value);
+}
+
 function normalize_482(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_483);
 return result;
 }
 
@@ -3637,37 +3659,17 @@ let result = value;
 return result;
 }
 
-function normalize_483(value: unknown): unknown {
-let result = value;
-if (Array.isArray(result)) result = result.map(normalize_484);
-return result;
-}
-
-function normalize_SelectParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_472(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_473(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_475(object["expect"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_477(object["observation_id"]);
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_478(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_479(object["selector"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_480(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_481(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_482(object["timeout_ms"]);
-if (Object.hasOwn(object, "values")) object["values"] = normalize_483(object["values"]);
-result = object;
-}
-return result;
-}
-
 function normalize_485(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_486(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_487(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -3682,38 +3684,31 @@ let result = value;
 return result;
 }
 
-function normalize_490(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_ControllerInfo(value: unknown): unknown {
+function normalize_ScrollToParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (object["color"] === null) delete object["color"];
-if (Object.hasOwn(object, "color")) object["color"] = normalize_488(object["color"]);
-if (Object.hasOwn(object, "name")) object["name"] = normalize_489(object["name"]);
-if (object["project"] === null) delete object["project"];
-if (Object.hasOwn(object, "project")) object["project"] = normalize_490(object["project"]);
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_479(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_480(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_482(object["expect"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_484(object["observation_id"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_485(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_486(object["selector"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_487(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_488(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_489(object["timeout_ms"]);
 result = object;
 }
 return result;
 }
 
-function normalize_487(value: unknown): unknown {
-return normalize_ControllerInfo(value);
-}
-
-function normalize_491(value: unknown): unknown {
+function normalize_490(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_486(value: unknown): unknown {
-let result = value;
-if (validators.branch_95(value)) result = normalize_487(result);
-else if (validators.branch_96(value)) result = normalize_491(result);
 return result;
 }
 
@@ -3722,13 +3717,19 @@ let result = value;
 return result;
 }
 
-function normalize_493(value: unknown): unknown {
+function normalize_491(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_492);
 return result;
 }
 
 function normalize_494(value: unknown): unknown {
+return normalize_ActionExpectation(value);
+}
+
+function normalize_493(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_494);
 return result;
 }
 
@@ -3742,39 +3743,8 @@ let result = value;
 return result;
 }
 
-function normalize_SessionStartParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["browser_instance_id"] === null) delete object["browser_instance_id"];
-if (Object.hasOwn(object, "browser_instance_id")) object["browser_instance_id"] = normalize_485(object["browser_instance_id"]);
-if (object["controller"] === null) delete object["controller"];
-if (Object.hasOwn(object, "controller")) object["controller"] = normalize_486(object["controller"]);
-if (object["focused"] === null) delete object["focused"];
-if (Object.hasOwn(object, "focused")) object["focused"] = normalize_492(object["focused"]);
-if (object["height"] === null) delete object["height"];
-if (Object.hasOwn(object, "height")) object["height"] = normalize_493(object["height"]);
-if (Object.hasOwn(object, "incognito")) object["incognito"] = normalize_494(object["incognito"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_495(object["session_id"]);
-if (object["width"] === null) delete object["width"];
-if (Object.hasOwn(object, "width")) object["width"] = normalize_496(object["width"]);
-result = object;
-}
-return result;
-}
-
 function normalize_497(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_SessionStopParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_497(object["session_id"]);
-result = object;
-}
 return result;
 }
 
@@ -3793,29 +3763,36 @@ let result = value;
 return result;
 }
 
-function normalize_501(value: unknown): unknown {
-let result = value;
-return result;
-}
-
 function normalize_502(value: unknown): unknown {
 let result = value;
 return result;
 }
 
-function normalize_SnapshotParams(value: unknown): unknown {
+function normalize_501(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_502);
+return result;
+}
+
+function normalize_SelectParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (object["context_id"] === null) delete object["context_id"];
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_498(object["context_id"]);
-if (object["max_depth"] === null) delete object["max_depth"];
-if (Object.hasOwn(object, "max_depth")) object["max_depth"] = normalize_499(object["max_depth"]);
-if (object["max_tokens"] === null) delete object["max_tokens"];
-if (Object.hasOwn(object, "max_tokens")) object["max_tokens"] = normalize_500(object["max_tokens"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_501(object["session_id"]);
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_490(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_491(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_493(object["expect"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_495(object["observation_id"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_496(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_497(object["selector"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_498(object["session_id"]);
 if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_502(object["tab_id"]);
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_499(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_500(object["timeout_ms"]);
+if (Object.hasOwn(object, "values")) object["values"] = normalize_501(object["values"]);
 result = object;
 }
 return result;
@@ -3826,33 +3803,8 @@ let result = value;
 return result;
 }
 
-function normalize_504(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_505(value: unknown): unknown {
-let result = value;
-return result;
-}
-
 function normalize_506(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_TabBorrowParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["confirm"] === null) delete object["confirm"];
-if (Object.hasOwn(object, "confirm")) object["confirm"] = normalize_503(object["confirm"]);
-if (object["confirmation_timeout_ms"] === null) delete object["confirmation_timeout_ms"];
-if (Object.hasOwn(object, "confirmation_timeout_ms")) object["confirmation_timeout_ms"] = normalize_504(object["confirmation_timeout_ms"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_505(object["session_id"]);
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_506(object["tab_id"]);
-result = object;
-}
 return result;
 }
 
@@ -3861,24 +3813,48 @@ let result = value;
 return result;
 }
 
+function normalize_508(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_ControllerInfo(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["color"] === null) delete object["color"];
+if (Object.hasOwn(object, "color")) object["color"] = normalize_506(object["color"]);
+if (Object.hasOwn(object, "name")) object["name"] = normalize_507(object["name"]);
+if (object["project"] === null) delete object["project"];
+if (Object.hasOwn(object, "project")) object["project"] = normalize_508(object["project"]);
+result = object;
+}
+return result;
+}
+
+function normalize_505(value: unknown): unknown {
+return normalize_ControllerInfo(value);
+}
+
 function normalize_509(value: unknown): unknown {
 let result = value;
 return result;
 }
 
-function normalize_508(value: unknown): unknown {
+function normalize_504(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_509);
+if (validators.branch_98(value)) result = normalize_505(result);
+else if (validators.branch_99(value)) result = normalize_509(result);
 return result;
-}
-
-function normalize_511(value: unknown): unknown {
-return normalize_ActionExpectation(value);
 }
 
 function normalize_510(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_511);
+return result;
+}
+
+function normalize_511(value: unknown): unknown {
+let result = value;
 return result;
 }
 
@@ -3897,17 +3873,22 @@ let result = value;
 return result;
 }
 
-function normalize_TabCloseParams(value: unknown): unknown {
+function normalize_SessionStartParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_507(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_508(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_510(object["expect"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_512(object["observation_id"]);
+if (object["browser_instance_id"] === null) delete object["browser_instance_id"];
+if (Object.hasOwn(object, "browser_instance_id")) object["browser_instance_id"] = normalize_503(object["browser_instance_id"]);
+if (object["controller"] === null) delete object["controller"];
+if (Object.hasOwn(object, "controller")) object["controller"] = normalize_504(object["controller"]);
+if (object["focused"] === null) delete object["focused"];
+if (Object.hasOwn(object, "focused")) object["focused"] = normalize_510(object["focused"]);
+if (object["height"] === null) delete object["height"];
+if (Object.hasOwn(object, "height")) object["height"] = normalize_511(object["height"]);
+if (Object.hasOwn(object, "incognito")) object["incognito"] = normalize_512(object["incognito"]);
 if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_513(object["session_id"]);
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_514(object["tab_id"]);
+if (object["width"] === null) delete object["width"];
+if (Object.hasOwn(object, "width")) object["width"] = normalize_514(object["width"]);
 result = object;
 }
 return result;
@@ -3915,6 +3896,16 @@ return result;
 
 function normalize_515(value: unknown): unknown {
 let result = value;
+return result;
+}
+
+function normalize_SessionStopParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_515(object["session_id"]);
+result = object;
+}
 return result;
 }
 
@@ -3933,29 +3924,9 @@ let result = value;
 return result;
 }
 
-function normalize_TabCreateParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["active"] === null) delete object["active"];
-if (Object.hasOwn(object, "active")) object["active"] = normalize_515(object["active"]);
-if (object["index"] === null) delete object["index"];
-if (Object.hasOwn(object, "index")) object["index"] = normalize_516(object["index"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_517(object["session_id"]);
-if (object["url"] === null) delete object["url"];
-if (Object.hasOwn(object, "url")) object["url"] = normalize_518(object["url"]);
-result = object;
-}
-return result;
-}
-
-function normalize_TabScope(value: unknown): unknown {
-let result = value;
-return result;
-}
-
 function normalize_519(value: unknown): unknown {
-return normalize_TabScope(value);
+let result = value;
+return result;
 }
 
 function normalize_520(value: unknown): unknown {
@@ -3963,12 +3934,19 @@ let result = value;
 return result;
 }
 
-function normalize_TabListParams(value: unknown): unknown {
+function normalize_SnapshotParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "scope")) object["scope"] = normalize_519(object["scope"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_520(object["session_id"]);
+if (object["context_id"] === null) delete object["context_id"];
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_516(object["context_id"]);
+if (object["max_depth"] === null) delete object["max_depth"];
+if (Object.hasOwn(object, "max_depth")) object["max_depth"] = normalize_517(object["max_depth"]);
+if (object["max_tokens"] === null) delete object["max_tokens"];
+if (Object.hasOwn(object, "max_tokens")) object["max_tokens"] = normalize_518(object["max_tokens"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_519(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_520(object["tab_id"]);
 result = object;
 }
 return result;
@@ -3984,17 +3962,6 @@ let result = value;
 return result;
 }
 
-function normalize_TabReturnParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_521(object["session_id"]);
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_522(object["tab_id"]);
-result = object;
-}
-return result;
-}
-
 function normalize_523(value: unknown): unknown {
 let result = value;
 return result;
@@ -4005,10 +3972,14 @@ let result = value;
 return result;
 }
 
-function normalize_TabSelectParams(value: unknown): unknown {
+function normalize_TabBorrowParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
+if (object["confirm"] === null) delete object["confirm"];
+if (Object.hasOwn(object, "confirm")) object["confirm"] = normalize_521(object["confirm"]);
+if (object["confirmation_timeout_ms"] === null) delete object["confirmation_timeout_ms"];
+if (Object.hasOwn(object, "confirmation_timeout_ms")) object["confirmation_timeout_ms"] = normalize_522(object["confirmation_timeout_ms"]);
 if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_523(object["session_id"]);
 if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_524(object["tab_id"]);
 result = object;
@@ -4042,8 +4013,34 @@ if (Array.isArray(result)) result = result.map(normalize_529);
 return result;
 }
 
+function normalize_530(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_531(value: unknown): unknown {
+let result = value;
+return result;
+}
+
 function normalize_532(value: unknown): unknown {
 let result = value;
+return result;
+}
+
+function normalize_TabCloseParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_525(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_526(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_528(object["expect"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_530(object["observation_id"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_531(object["session_id"]);
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_532(object["tab_id"]);
+result = object;
+}
 return result;
 }
 
@@ -4067,44 +4064,44 @@ let result = value;
 return result;
 }
 
-function normalize_UploadFile(value: unknown): unknown {
+function normalize_TabCreateParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (object["bytes_base64"] === null) delete object["bytes_base64"];
-if (Object.hasOwn(object, "bytes_base64")) object["bytes_base64"] = normalize_532(object["bytes_base64"]);
-if (object["mime_type"] === null) delete object["mime_type"];
-if (Object.hasOwn(object, "mime_type")) object["mime_type"] = normalize_533(object["mime_type"]);
-if (Object.hasOwn(object, "name")) object["name"] = normalize_534(object["name"]);
-if (object["staged_path"] === null) delete object["staged_path"];
-if (Object.hasOwn(object, "staged_path")) object["staged_path"] = normalize_535(object["staged_path"]);
-if (Object.hasOwn(object, "transfer_id")) object["transfer_id"] = normalize_536(object["transfer_id"]);
+if (object["active"] === null) delete object["active"];
+if (Object.hasOwn(object, "active")) object["active"] = normalize_533(object["active"]);
+if (object["index"] === null) delete object["index"];
+if (Object.hasOwn(object, "index")) object["index"] = normalize_534(object["index"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_535(object["session_id"]);
+if (object["url"] === null) delete object["url"];
+if (Object.hasOwn(object, "url")) object["url"] = normalize_536(object["url"]);
 result = object;
 }
 return result;
 }
 
-function normalize_531(value: unknown): unknown {
-return normalize_UploadFile(value);
-}
-
-function normalize_530(value: unknown): unknown {
-let result = value;
-if (Array.isArray(result)) result = result.map(normalize_531);
-return result;
-}
-
-function normalize_UploadMode(value: unknown): unknown {
+function normalize_TabScope(value: unknown): unknown {
 let result = value;
 return result;
 }
 
 function normalize_537(value: unknown): unknown {
-return normalize_UploadMode(value);
+return normalize_TabScope(value);
 }
 
 function normalize_538(value: unknown): unknown {
 let result = value;
+return result;
+}
+
+function normalize_TabListParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "scope")) object["scope"] = normalize_537(object["scope"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_538(object["session_id"]);
+result = object;
+}
 return result;
 }
 
@@ -4118,6 +4115,17 @@ let result = value;
 return result;
 }
 
+function normalize_TabReturnParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_539(object["session_id"]);
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_540(object["tab_id"]);
+result = object;
+}
+return result;
+}
+
 function normalize_541(value: unknown): unknown {
 let result = value;
 return result;
@@ -4128,33 +4136,19 @@ let result = value;
 return result;
 }
 
-function normalize_543(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_UploadParams(value: unknown): unknown {
+function normalize_TabSelectParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_525(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_526(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_528(object["expect"]);
-if (Object.hasOwn(object, "files")) object["files"] = normalize_530(object["files"]);
-if (Object.hasOwn(object, "mode")) object["mode"] = normalize_537(object["mode"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_538(object["observation_id"]);
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_539(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_540(object["selector"]);
 if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_541(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
 if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_542(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_543(object["timeout_ms"]);
 result = object;
 }
+return result;
+}
+
+function normalize_543(value: unknown): unknown {
+let result = value;
 return result;
 }
 
@@ -4163,27 +4157,19 @@ let result = value;
 return result;
 }
 
-function normalize_546(value: unknown): unknown {
+function normalize_544(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_VideoQuality(value: unknown): unknown {
-let result = value;
+if (Array.isArray(result)) result = result.map(normalize_545);
 return result;
 }
 
 function normalize_547(value: unknown): unknown {
-return normalize_VideoQuality(value);
+return normalize_ActionExpectation(value);
 }
 
-function normalize_548(value: unknown): unknown {
+function normalize_546(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_549(value: unknown): unknown {
-let result = value;
+if (Array.isArray(result)) result = result.map(normalize_547);
 return result;
 }
 
@@ -4192,19 +4178,8 @@ let result = value;
 return result;
 }
 
-function normalize_544(value: unknown): unknown {
+function normalize_551(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_545(object["action"]);
-if (Object.hasOwn(object, "max_duration_ms")) object["max_duration_ms"] = normalize_546(object["max_duration_ms"]);
-if (Object.hasOwn(object, "quality")) object["quality"] = normalize_547(object["quality"]);
-if (Object.hasOwn(object, "request_id")) object["request_id"] = normalize_548(object["request_id"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_549(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_550(object["tab_id"]);
-result = object;
-}
 return result;
 }
 
@@ -4223,18 +4198,40 @@ let result = value;
 return result;
 }
 
-function normalize_551(value: unknown): unknown {
+function normalize_UploadFile(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_552(object["action"]);
-if (object["browser"] === null) delete object["browser"];
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_553(object["browser"]);
-if (object["session_id"] === null) delete object["session_id"];
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_554(object["session_id"]);
+if (object["bytes_base64"] === null) delete object["bytes_base64"];
+if (Object.hasOwn(object, "bytes_base64")) object["bytes_base64"] = normalize_550(object["bytes_base64"]);
+if (object["mime_type"] === null) delete object["mime_type"];
+if (Object.hasOwn(object, "mime_type")) object["mime_type"] = normalize_551(object["mime_type"]);
+if (Object.hasOwn(object, "name")) object["name"] = normalize_552(object["name"]);
+if (object["staged_path"] === null) delete object["staged_path"];
+if (Object.hasOwn(object, "staged_path")) object["staged_path"] = normalize_553(object["staged_path"]);
+if (Object.hasOwn(object, "transfer_id")) object["transfer_id"] = normalize_554(object["transfer_id"]);
 result = object;
 }
 return result;
+}
+
+function normalize_549(value: unknown): unknown {
+return normalize_UploadFile(value);
+}
+
+function normalize_548(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_549);
+return result;
+}
+
+function normalize_UploadMode(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_555(value: unknown): unknown {
+return normalize_UploadMode(value);
 }
 
 function normalize_556(value: unknown): unknown {
@@ -4247,15 +4244,8 @@ let result = value;
 return result;
 }
 
-function normalize_555(value: unknown): unknown {
+function normalize_558(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_556(object["action"]);
-if (object["browser"] === null) delete object["browser"];
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_557(object["browser"]);
-result = object;
-}
 return result;
 }
 
@@ -4274,21 +4264,33 @@ let result = value;
 return result;
 }
 
-function normalize_562(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_558(value: unknown): unknown {
+function normalize_UploadParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_559(object["action"]);
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_560(object["browser"]);
-if (Object.hasOwn(object, "capability")) object["capability"] = normalize_561(object["capability"]);
-if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_562(object["recording_id"]);
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_543(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_544(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_546(object["expect"]);
+if (Object.hasOwn(object, "files")) object["files"] = normalize_548(object["files"]);
+if (Object.hasOwn(object, "mode")) object["mode"] = normalize_555(object["mode"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_556(object["observation_id"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_557(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_558(object["selector"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_559(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_560(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_561(object["timeout_ms"]);
 result = object;
 }
+return result;
+}
+
+function normalize_563(value: unknown): unknown {
+let result = value;
 return result;
 }
 
@@ -4297,9 +4299,13 @@ let result = value;
 return result;
 }
 
-function normalize_565(value: unknown): unknown {
+function normalize_VideoQuality(value: unknown): unknown {
 let result = value;
 return result;
+}
+
+function normalize_565(value: unknown): unknown {
+return normalize_VideoQuality(value);
 }
 
 function normalize_566(value: unknown): unknown {
@@ -4312,21 +4318,24 @@ let result = value;
 return result;
 }
 
-function normalize_563(value: unknown): unknown {
+function normalize_568(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_564(object["action"]);
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_565(object["browser"]);
-if (Object.hasOwn(object, "capability")) object["capability"] = normalize_566(object["capability"]);
-if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_567(object["recording_id"]);
-result = object;
-}
 return result;
 }
 
-function normalize_569(value: unknown): unknown {
+function normalize_562(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "action")) object["action"] = normalize_563(object["action"]);
+if (Object.hasOwn(object, "max_duration_ms")) object["max_duration_ms"] = normalize_564(object["max_duration_ms"]);
+if (Object.hasOwn(object, "quality")) object["quality"] = normalize_565(object["quality"]);
+if (Object.hasOwn(object, "request_id")) object["request_id"] = normalize_566(object["request_id"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_567(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_568(object["tab_id"]);
+result = object;
+}
 return result;
 }
 
@@ -4345,22 +4354,22 @@ let result = value;
 return result;
 }
 
-function normalize_573(value: unknown): unknown {
-let result = value;
-return result;
-}
-
-function normalize_568(value: unknown): unknown {
+function normalize_569(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_569(object["action"]);
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_570(object["browser"]);
-if (Object.hasOwn(object, "capability")) object["capability"] = normalize_571(object["capability"]);
-if (Object.hasOwn(object, "offset")) object["offset"] = normalize_572(object["offset"]);
-if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_573(object["recording_id"]);
+if (Object.hasOwn(object, "action")) object["action"] = normalize_570(object["action"]);
+if (object["browser"] === null) delete object["browser"];
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_571(object["browser"]);
+if (object["session_id"] === null) delete object["session_id"];
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_572(object["session_id"]);
 result = object;
 }
+return result;
+}
+
+function normalize_574(value: unknown): unknown {
+let result = value;
 return result;
 }
 
@@ -4369,8 +4378,15 @@ let result = value;
 return result;
 }
 
-function normalize_576(value: unknown): unknown {
+function normalize_573(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "action")) object["action"] = normalize_574(object["action"]);
+if (object["browser"] === null) delete object["browser"];
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_575(object["browser"]);
+result = object;
+}
 return result;
 }
 
@@ -4384,16 +4400,8 @@ let result = value;
 return result;
 }
 
-function normalize_574(value: unknown): unknown {
+function normalize_579(value: unknown): unknown {
 let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_575(object["action"]);
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_576(object["browser"]);
-if (Object.hasOwn(object, "capability")) object["capability"] = normalize_577(object["capability"]);
-if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_578(object["recording_id"]);
-result = object;
-}
 return result;
 }
 
@@ -4402,8 +4410,16 @@ let result = value;
 return result;
 }
 
-function normalize_581(value: unknown): unknown {
+function normalize_576(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "action")) object["action"] = normalize_577(object["action"]);
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_578(object["browser"]);
+if (Object.hasOwn(object, "capability")) object["capability"] = normalize_579(object["capability"]);
+if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_580(object["recording_id"]);
+result = object;
+}
 return result;
 }
 
@@ -4417,32 +4433,6 @@ let result = value;
 return result;
 }
 
-function normalize_579(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "action")) object["action"] = normalize_580(object["action"]);
-if (Object.hasOwn(object, "browser")) object["browser"] = normalize_581(object["browser"]);
-if (Object.hasOwn(object, "capability")) object["capability"] = normalize_582(object["capability"]);
-if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_583(object["recording_id"]);
-result = object;
-}
-return result;
-}
-
-function normalize_VideoParams(value: unknown): unknown {
-let result = value;
-if (validators.branch_97(value)) result = normalize_544(result);
-else if (validators.branch_98(value)) result = normalize_551(result);
-else if (validators.branch_99(value)) result = normalize_555(result);
-else if (validators.branch_100(value)) result = normalize_558(result);
-else if (validators.branch_101(value)) result = normalize_563(result);
-else if (validators.branch_102(value)) result = normalize_568(result);
-else if (validators.branch_103(value)) result = normalize_574(result);
-else if (validators.branch_104(value)) result = normalize_579(result);
-return result;
-}
-
 function normalize_584(value: unknown): unknown {
 let result = value;
 return result;
@@ -4453,8 +4443,16 @@ let result = value;
 return result;
 }
 
-function normalize_586(value: unknown): unknown {
+function normalize_581(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "action")) object["action"] = normalize_582(object["action"]);
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_583(object["browser"]);
+if (Object.hasOwn(object, "capability")) object["capability"] = normalize_584(object["capability"]);
+if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_585(object["recording_id"]);
+result = object;
+}
 return result;
 }
 
@@ -4468,13 +4466,9 @@ let result = value;
 return result;
 }
 
-function normalize_ElementState(value: unknown): unknown {
+function normalize_589(value: unknown): unknown {
 let result = value;
 return result;
-}
-
-function normalize_589(value: unknown): unknown {
-return normalize_ElementState(value);
 }
 
 function normalize_590(value: unknown): unknown {
@@ -4487,31 +4481,17 @@ let result = value;
 return result;
 }
 
-function normalize_WaitForElementParams(value: unknown): unknown {
+function normalize_586(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (object["context_id"] === null) delete object["context_id"];
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_584(object["context_id"]);
-if (object["poll_ms"] === null) delete object["poll_ms"];
-if (Object.hasOwn(object, "poll_ms")) object["poll_ms"] = normalize_585(object["poll_ms"]);
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_586(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_587(object["selector"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_588(object["session_id"]);
-if (Object.hasOwn(object, "state")) object["state"] = normalize_589(object["state"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_590(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_591(object["timeout_ms"]);
+if (Object.hasOwn(object, "action")) object["action"] = normalize_587(object["action"]);
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_588(object["browser"]);
+if (Object.hasOwn(object, "capability")) object["capability"] = normalize_589(object["capability"]);
+if (Object.hasOwn(object, "offset")) object["offset"] = normalize_590(object["offset"]);
+if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_591(object["recording_id"]);
 result = object;
 }
-return result;
-}
-
-function normalize_592(value: unknown): unknown {
-let result = value;
 return result;
 }
 
@@ -4530,37 +4510,26 @@ let result = value;
 return result;
 }
 
-function normalize_597(value: unknown): unknown {
-return normalize_WaitUntil(value);
+function normalize_596(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_592(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "action")) object["action"] = normalize_593(object["action"]);
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_594(object["browser"]);
+if (Object.hasOwn(object, "capability")) object["capability"] = normalize_595(object["capability"]);
+if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_596(object["recording_id"]);
+result = object;
+}
+return result;
 }
 
 function normalize_598(value: unknown): unknown {
 let result = value;
-return result;
-}
-
-function normalize_596(value: unknown): unknown {
-let result = value;
-if (validators.branch_105(value)) result = normalize_597(result);
-else if (validators.branch_106(value)) result = normalize_598(result);
-return result;
-}
-
-function normalize_WaitForNavigationParams(value: unknown): unknown {
-let result = value;
-if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
-const object: Record<string, unknown> = { ...result };
-if (object["context_id"] === null) delete object["context_id"];
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_592(object["context_id"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_593(object["session_id"]);
-if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_594(object["tab_id"]);
-if (object["timeout_ms"] === null) delete object["timeout_ms"];
-if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_595(object["timeout_ms"]);
-if (object["wait_until"] === null) delete object["wait_until"];
-if (Object.hasOwn(object, "wait_until")) object["wait_until"] = normalize_596(object["wait_until"]);
-result = object;
-}
 return result;
 }
 
@@ -4579,35 +4548,64 @@ let result = value;
 return result;
 }
 
-function normalize_603(value: unknown): unknown {
+function normalize_597(value: unknown): unknown {
 let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "action")) object["action"] = normalize_598(object["action"]);
+if (Object.hasOwn(object, "browser")) object["browser"] = normalize_599(object["browser"]);
+if (Object.hasOwn(object, "capability")) object["capability"] = normalize_600(object["capability"]);
+if (Object.hasOwn(object, "recording_id")) object["recording_id"] = normalize_601(object["recording_id"]);
+result = object;
+}
+return result;
+}
+
+function normalize_VideoParams(value: unknown): unknown {
+let result = value;
+if (validators.branch_100(value)) result = normalize_562(result);
+else if (validators.branch_101(value)) result = normalize_569(result);
+else if (validators.branch_102(value)) result = normalize_573(result);
+else if (validators.branch_103(value)) result = normalize_576(result);
+else if (validators.branch_104(value)) result = normalize_581(result);
+else if (validators.branch_105(value)) result = normalize_586(result);
+else if (validators.branch_106(value)) result = normalize_592(result);
+else if (validators.branch_107(value)) result = normalize_597(result);
 return result;
 }
 
 function normalize_602(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_603);
 return result;
 }
 
-function normalize_605(value: unknown): unknown {
-return normalize_ActionExpectation(value);
+function normalize_603(value: unknown): unknown {
+let result = value;
+return result;
 }
 
 function normalize_604(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_605);
 return result;
 }
 
-function normalize_607(value: unknown): unknown {
-return normalize_KeyModifier(value);
+function normalize_605(value: unknown): unknown {
+let result = value;
+return result;
 }
 
 function normalize_606(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_607);
 return result;
+}
+
+function normalize_ElementState(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_607(value: unknown): unknown {
+return normalize_ElementState(value);
 }
 
 function normalize_608(value: unknown): unknown {
@@ -4617,6 +4615,29 @@ return result;
 
 function normalize_609(value: unknown): unknown {
 let result = value;
+return result;
+}
+
+function normalize_WaitForElementParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (object["context_id"] === null) delete object["context_id"];
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_602(object["context_id"]);
+if (object["poll_ms"] === null) delete object["poll_ms"];
+if (Object.hasOwn(object, "poll_ms")) object["poll_ms"] = normalize_603(object["poll_ms"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_604(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_605(object["selector"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_606(object["session_id"]);
+if (Object.hasOwn(object, "state")) object["state"] = normalize_607(object["state"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_608(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_609(object["timeout_ms"]);
+result = object;
+}
 return result;
 }
 
@@ -4640,42 +4661,37 @@ let result = value;
 return result;
 }
 
-function normalize_614(value: unknown): unknown {
+function normalize_615(value: unknown): unknown {
+return normalize_WaitUntil(value);
+}
+
+function normalize_616(value: unknown): unknown {
 let result = value;
 return result;
 }
 
-function normalize_WheelParams(value: unknown): unknown {
+function normalize_614(value: unknown): unknown {
+let result = value;
+if (validators.branch_108(value)) result = normalize_615(result);
+else if (validators.branch_109(value)) result = normalize_616(result);
+return result;
+}
+
+function normalize_WaitForNavigationParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_599(object["context_id"]);
-if (Object.hasOwn(object, "delta_x")) object["delta_x"] = normalize_600(object["delta_x"]);
-if (Object.hasOwn(object, "delta_y")) object["delta_y"] = normalize_601(object["delta_y"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_602(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_604(object["expect"]);
-if (object["modifiers"] === null) delete object["modifiers"];
-if (Object.hasOwn(object, "modifiers")) object["modifiers"] = normalize_606(object["modifiers"]);
-if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_608(object["observation_id"]);
-if (object["ref"] === null) delete object["ref"];
-if (Object.hasOwn(object, "ref")) object["ref"] = normalize_609(object["ref"]);
-if (object["selector"] === null) delete object["selector"];
-if (Object.hasOwn(object, "selector")) object["selector"] = normalize_610(object["selector"]);
+if (object["context_id"] === null) delete object["context_id"];
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_610(object["context_id"]);
 if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_611(object["session_id"]);
 if (object["tab_id"] === null) delete object["tab_id"];
 if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_612(object["tab_id"]);
 if (object["timeout_ms"] === null) delete object["timeout_ms"];
 if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_613(object["timeout_ms"]);
-if (object["trusted"] === null) delete object["trusted"];
-if (Object.hasOwn(object, "trusted")) object["trusted"] = normalize_614(object["trusted"]);
+if (object["wait_until"] === null) delete object["wait_until"];
+if (Object.hasOwn(object, "wait_until")) object["wait_until"] = normalize_614(object["wait_until"]);
 result = object;
 }
-return result;
-}
-
-function normalize_615(value: unknown): unknown {
-let result = value;
 return result;
 }
 
@@ -4684,23 +4700,12 @@ let result = value;
 return result;
 }
 
-function normalize_616(value: unknown): unknown {
+function normalize_618(value: unknown): unknown {
 let result = value;
-if (Array.isArray(result)) result = result.map(normalize_617);
 return result;
 }
 
 function normalize_619(value: unknown): unknown {
-return normalize_ActionExpectation(value);
-}
-
-function normalize_618(value: unknown): unknown {
-let result = value;
-if (Array.isArray(result)) result = result.map(normalize_619);
-return result;
-}
-
-function normalize_620(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -4710,17 +4715,143 @@ let result = value;
 return result;
 }
 
-function normalize_622(value: unknown): unknown {
+function normalize_620(value: unknown): unknown {
 let result = value;
+if (Array.isArray(result)) result = result.map(normalize_621);
 return result;
 }
 
 function normalize_623(value: unknown): unknown {
+return normalize_ActionExpectation(value);
+}
+
+function normalize_622(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_623);
+return result;
+}
+
+function normalize_625(value: unknown): unknown {
+return normalize_KeyModifier(value);
+}
+
+function normalize_624(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_625);
+return result;
+}
+
+function normalize_626(value: unknown): unknown {
 let result = value;
 return result;
 }
 
-function normalize_624(value: unknown): unknown {
+function normalize_627(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_628(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_629(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_630(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_631(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_632(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_WheelParams(value: unknown): unknown {
+let result = value;
+if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
+const object: Record<string, unknown> = { ...result };
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_617(object["context_id"]);
+if (Object.hasOwn(object, "delta_x")) object["delta_x"] = normalize_618(object["delta_x"]);
+if (Object.hasOwn(object, "delta_y")) object["delta_y"] = normalize_619(object["delta_y"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_620(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_622(object["expect"]);
+if (object["modifiers"] === null) delete object["modifiers"];
+if (Object.hasOwn(object, "modifiers")) object["modifiers"] = normalize_624(object["modifiers"]);
+if (object["observation_id"] === null) delete object["observation_id"];
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_626(object["observation_id"]);
+if (object["ref"] === null) delete object["ref"];
+if (Object.hasOwn(object, "ref")) object["ref"] = normalize_627(object["ref"]);
+if (object["selector"] === null) delete object["selector"];
+if (Object.hasOwn(object, "selector")) object["selector"] = normalize_628(object["selector"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_629(object["session_id"]);
+if (object["tab_id"] === null) delete object["tab_id"];
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_630(object["tab_id"]);
+if (object["timeout_ms"] === null) delete object["timeout_ms"];
+if (Object.hasOwn(object, "timeout_ms")) object["timeout_ms"] = normalize_631(object["timeout_ms"]);
+if (object["trusted"] === null) delete object["trusted"];
+if (Object.hasOwn(object, "trusted")) object["trusted"] = normalize_632(object["trusted"]);
+result = object;
+}
+return result;
+}
+
+function normalize_633(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_635(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_634(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_635);
+return result;
+}
+
+function normalize_637(value: unknown): unknown {
+return normalize_ActionExpectation(value);
+}
+
+function normalize_636(value: unknown): unknown {
+let result = value;
+if (Array.isArray(result)) result = result.map(normalize_637);
+return result;
+}
+
+function normalize_638(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_639(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_640(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_641(value: unknown): unknown {
+let result = value;
+return result;
+}
+
+function normalize_642(value: unknown): unknown {
 let result = value;
 return result;
 }
@@ -4729,18 +4860,18 @@ function normalize_WindowResizeParams(value: unknown): unknown {
 let result = value;
 if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
 const object: Record<string, unknown> = { ...result };
-if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_615(object["context_id"]);
-if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_616(object["depends_on"]);
-if (Object.hasOwn(object, "expect")) object["expect"] = normalize_618(object["expect"]);
-if (Object.hasOwn(object, "height")) object["height"] = normalize_620(object["height"]);
+if (Object.hasOwn(object, "context_id")) object["context_id"] = normalize_633(object["context_id"]);
+if (Object.hasOwn(object, "depends_on")) object["depends_on"] = normalize_634(object["depends_on"]);
+if (Object.hasOwn(object, "expect")) object["expect"] = normalize_636(object["expect"]);
+if (Object.hasOwn(object, "height")) object["height"] = normalize_638(object["height"]);
 if (object["observation_id"] === null) delete object["observation_id"];
-if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_621(object["observation_id"]);
-if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_622(object["session_id"]);
+if (Object.hasOwn(object, "observation_id")) object["observation_id"] = normalize_639(object["observation_id"]);
+if (Object.hasOwn(object, "session_id")) object["session_id"] = normalize_640(object["session_id"]);
 if (object["tab_id"] === null) delete object["tab_id"];
-if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_623(object["tab_id"]);
-if (Object.hasOwn(object, "width")) object["width"] = normalize_624(object["width"]);
+if (Object.hasOwn(object, "tab_id")) object["tab_id"] = normalize_641(object["tab_id"]);
+if (Object.hasOwn(object, "width")) object["width"] = normalize_642(object["width"]);
 result = object;
 }
 return result;
 }
-export const normalizers = { BlurParams: normalize_BlurParams, CancelParams: normalize_CancelParams, ClickParams: normalize_ClickParams, ConsoleParams: normalize_ConsoleParams, CooperateParams: normalize_CooperateParams, DebugParams: normalize_DebugParams, DialogHandleParams: normalize_DialogHandleParams, DialogStatusParams: normalize_DialogStatusParams, DownloadParams: normalize_DownloadParams, DragParams: normalize_DragParams, EmulateParams: normalize_EmulateParams, EvaluateParams: normalize_EvaluateParams, ExtractParams: normalize_ExtractParams, FillParams: normalize_FillParams, FocusParams: normalize_FocusParams, GetHtmlParams: normalize_GetHtmlParams, HandshakeResponse: normalize_HandshakeResponse, HoverParams: normalize_HoverParams, NavigateBackParams: normalize_NavigateBackParams, NavigateForwardParams: normalize_NavigateForwardParams, NavigateParams: normalize_NavigateParams, NetworkParams: normalize_NetworkParams, ObserveParams: normalize_ObserveParams, PressParams: normalize_PressParams, ReadParams: normalize_ReadParams, RecordAwaitParams: normalize_RecordAwaitParams, RecordStartParams: normalize_RecordStartParams, RecordStopParams: normalize_RecordStopParams, ReloadParams: normalize_ReloadParams, RequestHelpParams: normalize_RequestHelpParams, ScreenshotFullPageParams: normalize_ScreenshotFullPageParams, ScreenshotParams: normalize_ScreenshotParams, ScreenshotReadParams: normalize_ScreenshotReadParams, ScreenshotReleaseParams: normalize_ScreenshotReleaseParams, ScrollToParams: normalize_ScrollToParams, SelectParams: normalize_SelectParams, SessionStartParams: normalize_SessionStartParams, SessionStopParams: normalize_SessionStopParams, SnapshotParams: normalize_SnapshotParams, TabBorrowParams: normalize_TabBorrowParams, TabCloseParams: normalize_TabCloseParams, TabCreateParams: normalize_TabCreateParams, TabListParams: normalize_TabListParams, TabReturnParams: normalize_TabReturnParams, TabSelectParams: normalize_TabSelectParams, UploadParams: normalize_UploadParams, VideoParams: normalize_VideoParams, WaitForElementParams: normalize_WaitForElementParams, WaitForNavigationParams: normalize_WaitForNavigationParams, WheelParams: normalize_WheelParams, WindowResizeParams: normalize_WindowResizeParams } as const;
+export const normalizers = { BlurParams: normalize_BlurParams, CancelParams: normalize_CancelParams, ClickParams: normalize_ClickParams, ConsoleParams: normalize_ConsoleParams, CooperateParams: normalize_CooperateParams, DebugParams: normalize_DebugParams, DialogHandleParams: normalize_DialogHandleParams, DialogStatusParams: normalize_DialogStatusParams, DownloadParams: normalize_DownloadParams, DragParams: normalize_DragParams, EmulateParams: normalize_EmulateParams, EvaluateParams: normalize_EvaluateParams, ExtractParams: normalize_ExtractParams, FillParams: normalize_FillParams, FocusParams: normalize_FocusParams, GetHtmlParams: normalize_GetHtmlParams, HandshakeResponse: normalize_HandshakeResponse, HoverParams: normalize_HoverParams, NavigateBackParams: normalize_NavigateBackParams, NavigateForwardParams: normalize_NavigateForwardParams, NavigateParams: normalize_NavigateParams, NetworkParams: normalize_NetworkParams, ObserveParams: normalize_ObserveParams, PressParams: normalize_PressParams, RawMouseParams: normalize_RawMouseParams, ReadParams: normalize_ReadParams, RecordAwaitParams: normalize_RecordAwaitParams, RecordStartParams: normalize_RecordStartParams, RecordStopParams: normalize_RecordStopParams, ReloadParams: normalize_ReloadParams, RequestHelpParams: normalize_RequestHelpParams, ScreenshotFullPageParams: normalize_ScreenshotFullPageParams, ScreenshotParams: normalize_ScreenshotParams, ScreenshotReadParams: normalize_ScreenshotReadParams, ScreenshotReleaseParams: normalize_ScreenshotReleaseParams, ScrollToParams: normalize_ScrollToParams, SelectParams: normalize_SelectParams, SessionStartParams: normalize_SessionStartParams, SessionStopParams: normalize_SessionStopParams, SnapshotParams: normalize_SnapshotParams, TabBorrowParams: normalize_TabBorrowParams, TabCloseParams: normalize_TabCloseParams, TabCreateParams: normalize_TabCreateParams, TabListParams: normalize_TabListParams, TabReturnParams: normalize_TabReturnParams, TabSelectParams: normalize_TabSelectParams, UploadParams: normalize_UploadParams, VideoParams: normalize_VideoParams, WaitForElementParams: normalize_WaitForElementParams, WaitForNavigationParams: normalize_WaitForNavigationParams, WheelParams: normalize_WheelParams, WindowResizeParams: normalize_WindowResizeParams } as const;

@@ -22,6 +22,7 @@ export const canonical_NavigateResult: Validator;
 export const canonical_NetworkResult: Validator;
 export const canonical_ObserveResult: Validator;
 export const canonical_PressResult: Validator;
+export const canonical_RawMouseResult: Validator;
 export const canonical_ReadResult: Validator;
 export const canonical_RecordAwaitResult: Validator;
 export const canonical_RecordStartResult: Validator;

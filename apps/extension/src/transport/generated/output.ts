@@ -650,6 +650,7 @@ export type Method =
   | "tool.click"
   | "tool.hover"
   | "tool.drag"
+  | "tool.raw_mouse"
   | "tool.wheel"
   | "tool.scroll_to"
   | "tool.focus"
@@ -740,6 +741,11 @@ export type OperationAwaitResult =
       operation_id: string;
       state: "running";
     };
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseKind".
+ */
+export type RawMouseKind = "pressed" | "moved" | "released";
 /**
  * One recorded user action — discriminated union by `op`.
  *
@@ -1359,6 +1365,10 @@ export interface ProtocolTypes {
   PingResult: PingResult;
   PressParams: PressParams;
   PressResult: PressResult;
+  RawMouseAction: RawMouseAction;
+  RawMouseKind: RawMouseKind;
+  RawMouseParams: RawMouseParams;
+  RawMouseResult: RawMouseResult;
   ReadField: ReadField;
   ReadItem: ReadItem;
   ReadParams: ReadParams;
@@ -4729,6 +4739,74 @@ export interface PressResult {
   input_fidelity?: InputFidelity;
   key: string;
   modifiers: KeyModifier[];
+  tab_id: number;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseAction".
+ */
+export interface RawMouseAction {
+  button?: MouseButton;
+  /**
+   * Consecutive press count within one gesture (double-click = 2).
+   */
+  click_count?: number;
+  kind: RawMouseKind;
+  modifiers?: KeyModifier[];
+  /**
+   * Viewport CSS coordinates. Not measured displacement.
+   */
+  x: number;
+  y: number;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseParams".
+ */
+export interface RawMouseParams {
+  /**
+   * Ordered `Input.dispatchMouseEvent` payloads, executed sequentially.
+   * Unordered/truncated sequences leave the page in a half-gesture state —
+   * callers must send complete press/move/release gestures.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  actions: RawMouseAction[];
+  /**
+   * Context actually returned by sync. Reusable for target-policy DOM actions;
+   * strict policy consumes it after one action. Never fill it from cached state.
+   */
+  context_id?: string;
+  /**
+   * Literal conditions checked before the first dispatch. Selectors search
+   * the main document; use observed refs for iframe/shadow-root targets.
+   *
+   * @maxItems 16
+   */
+  expect?: ActionExpectation[];
+  /**
+   * Sync's single-use baseline for untargeted input under target policy.
+   */
+  observation_id?: string;
+  session_id: string;
+  tab_id?: number;
+  timeout_ms?: number;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseResult".
+ */
+export interface RawMouseResult {
+  dialogs?: JavaScriptDialogInfo[];
+  /**
+   * Number of actions actually dispatched before completion/failure.
+   */
+  dispatched: number;
+  /**
+   * Input delivery completed; application acceptance must be observed separately.
+   */
+  input_fidelity?: InputFidelity;
   tab_id: number;
 }
 /**

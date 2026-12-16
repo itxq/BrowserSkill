@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "ActionExpectation": {
+      "additionalProperties": false,
+      "description": "Caller-supplied facts checked immediately before starting an action.",
+      "properties": {
+        "attribute": {
+          "description": "Required only for field=attribute, measured in Unicode code points.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "equals": {
+          "$ref": "#/definitions/ExpectedValue",
+          "description": "text/value require a string; checked/exists require a boolean;\nattribute accepts a string or null for absence. Text is exact textContent."
+        },
+        "field": {
+          "$ref": "#/definitions/ExpectationField"
+        },
+        "target": {
+          "description": "Observed ref or main-document CSS selector, measured in Unicode code points.",
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "field",
+        "equals"
+      ],
+      "type": "object"
+    },
+    "ExpectationField": {
+      "enum": [
+        "text",
+        "value",
+        "checked",
+        "attribute",
+        "exists"
+      ],
+      "type": "string"
+    },
+    "ExpectedValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "KeyModifier": {
+      "description": "Keyboard modifier flags. Multiple flags may be combined; the\nextension folds them into CDP's bitfield (`alt=1, ctrl=2, meta=4,\nshift=8`).",
+      "enum": [
+        "alt",
+        "ctrl",
+        "meta",
+        "shift"
+      ],
+      "type": "string"
+    },
+    "MouseButton": {
+      "description": "Mouse button selector for `tool.click`.",
+      "enum": [
+        "left",
+        "middle",
+        "right"
+      ],
+      "type": "string"
+    },
+    "RawMouseAction": {
+      "additionalProperties": false,
+      "properties": {
+        "button": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MouseButton"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "click_count": {
+          "description": "Consecutive press count within one gesture (double-click = 2).",
+          "format": "uint32",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/definitions/RawMouseKind"
+        },
+        "modifiers": {
+          "items": {
+            "$ref": "#/definitions/KeyModifier"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "x": {
+          "description": "Viewport CSS coordinates. Not measured displacement.",
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "RawMouseKind": {
+      "enum": [
+        "pressed",
+        "moved",
+        "released"
+      ],
+      "type": "string"
+    }
+  },
+  "properties": {
+    "actions": {
+      "description": "Ordered `Input.dispatchMouseEvent` payloads, executed sequentially.\nUnordered/truncated sequences leave the page in a half-gesture state —\ncallers must send complete press/move/release gestures.",
+      "items": {
+        "$ref": "#/definitions/RawMouseAction"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+    },
+    "context_id": {
+      "description": "Context actually returned by sync. Reusable for target-policy DOM actions;\nstrict policy consumes it after one action. Never fill it from cached state.",
+      "type": "string"
+    },
+    "expect": {
+      "description": "Literal conditions checked before the first dispatch. Selectors search\nthe main document; use observed refs for iframe/shadow-root targets.",
+      "items": {
+        "$ref": "#/definitions/ActionExpectation"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "observation_id": {
+      "description": "Sync's single-use baseline for untargeted input under target policy.",
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "tab_id": {
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timeout_ms": {
+      "format": "uint32",
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "session_id",
+    "actions"
+  ],
+  "title": "RawMouseParams",
+  "type": "object"
+}

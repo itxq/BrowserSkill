@@ -1,6 +1,6 @@
 {
   "source": "bsk-protocol",
-  "fingerprint": "01bd62b2d2c8990c84bbbdb59c44df2500b5e832aa974599a32657abc229e4f6",
+  "fingerprint": "8128a111ef2ce505c117073c1517b684f228c10d7361c1b4daf49737c00d5db5",
   "protocol_version": "2.1",
   "min_compatible_protocol": "2.0",
   "events": [
@@ -38,6 +38,7 @@
     "tool.click",
     "tool.hover",
     "tool.drag",
+    "tool.raw_mouse",
     "tool.wheel",
     "tool.scroll_to",
     "tool.focus",
@@ -304,6 +305,10 @@
     "PingResult",
     "PressParams",
     "PressResult",
+    "RawMouseAction",
+    "RawMouseKind",
+    "RawMouseParams",
+    "RawMouseResult",
     "ReadField",
     "ReadItem",
     "ReadParams",

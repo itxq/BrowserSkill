@@ -36,6 +36,7 @@ pub mod observation_view;
 pub mod observe;
 pub mod orchestration;
 pub mod plan;
+pub mod raw_mouse;
 pub mod read;
 pub mod recipe;
 pub mod record;
@@ -81,6 +82,7 @@ use crate::cli::tab::TabCmd;
 use crate::cli::update::UpdateArgs;
 use crate::cli::upload::UploadArgs;
 use crate::cli::waits::{WaitForElementArgs, WaitForNavigationArgs, WaitMsArgs};
+use crate::cli::raw_mouse::RawMouseArgs;
 use crate::cli::wheel::WheelArgs;
 use crate::cli::window::WindowCmd;
 
@@ -279,6 +281,9 @@ pub enum Command {
     /// Dispatch a native mouse-wheel event at the viewport centre or an element.
     Wheel(WheelArgs),
 
+    /// Dispatch raw viewport-coordinate mouse events in order (canvas escape hatch).
+    RawMouse(RawMouseArgs),
+
     /// Drag an element to another element or by a relative offset.
     Drag(drag::DragArgs),
 
@@ -375,6 +380,7 @@ fn command_caller_action_metadata_policy(command: &Command) -> bsk_protocol::Act
         Command::Click(_) => (Method::ToolClick, None),
         Command::Hover(_) => (Method::ToolHover, None),
         Command::Drag(_) => (Method::ToolDrag, None),
+        Command::RawMouse(_) => (Method::ToolRawMouse, None),
         Command::Wheel(_) => (Method::ToolWheel, None),
         Command::ScrollTo(_) => (Method::ToolScrollTo, None),
         Command::Focus(_) => (Method::ToolFocus, None),

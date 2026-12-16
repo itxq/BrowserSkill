@@ -97,6 +97,7 @@
         "tool.click",
         "tool.hover",
         "tool.drag",
+        "tool.raw_mouse",
         "tool.wheel",
         "tool.scroll_to",
         "tool.focus",
