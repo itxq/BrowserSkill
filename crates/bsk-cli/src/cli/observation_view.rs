@@ -26,6 +26,9 @@ pub struct ViewArgs {
     /// Find a literal, case-sensitive string; report every matching line number.
     #[arg(long)]
     pub find: Option<String>,
+    /// With --find: lines of context shown before the first match, 0-200. Default 12.
+    #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u32).range(0..=200))]
+    pub context_lines: u32,
 }
 
 pub(crate) fn read(path: &Path) -> anyhow::Result<Value> {
@@ -203,7 +206,7 @@ fn project(value: &Value, args: &ViewArgs) -> anyhow::Result<Value> {
         .unwrap_or_default();
     let start = if args.start_line == 1 && args.find.is_some() {
         // Reserve one line for the match, even in a one-line window.
-        let leading = 12.min(args.line_count as usize - 1);
+        let leading = (args.context_lines as usize).min(args.line_count as usize - 1);
         matches
             .first()
             .copied()
@@ -328,6 +331,7 @@ mod tests {
             start_line: 1,
             line_count: 3,
             find: Some("Price".into()),
+            context_lines: 12,
         };
         let view = project(&next, &args).unwrap();
         assert_eq!(view["browser_calls"], 0);
@@ -408,6 +412,7 @@ mod tests {
             start_line: 1,
             line_count: 3,
             find: Some("button \"A\"".into()),
+            context_lines: 12,
         };
         let v = project(&old(), &args).unwrap();
         assert_eq!(v["browser_calls"], 0);
@@ -451,6 +456,7 @@ mod tests {
                     start_line: 1,
                     line_count,
                     find: Some(format!("line {hit}")),
+                    context_lines: 12,
                 };
                 let v = project(&value, &args).unwrap();
                 assert!(
@@ -468,6 +474,7 @@ mod tests {
             start_line: 10,
             line_count: 5,
             find: Some("line 30".into()),
+            context_lines: 12,
         };
         assert_eq!(project(&value, &args).unwrap()["start_line"], 10);
     }

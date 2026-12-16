@@ -40,6 +40,78 @@ fn local_view_never_starts_or_requires_a_daemon_and_keeps_duplicate_matches() {
     assert!(!home.exists());
 }
 #[test]
+fn local_view_find_window_starts_context_lines_above_the_first_match() {
+    let d = tempfile::tempdir().unwrap();
+    let home = d.path().join("no-daemon");
+    let file = d.path().join("saved.json");
+    let text = (1..=30)
+        .map(|line| format!("line {line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    std::fs::write(
+        &file,
+        serde_json::to_vec(&json!({"observation":{"text":text}})).unwrap(),
+    )
+    .unwrap();
+    let view = |extra: &[&str]| {
+        let mut argv = vec!["view", file.to_str().unwrap(), "--json"];
+        argv.extend_from_slice(extra);
+        let out = command(&home).args(&argv).output().unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stdout)
+        );
+        serde_json::from_slice::<Value>(&out.stdout).unwrap()
+    };
+    let default_window = view(&["--find", "line 20", "--line-count", "3"]);
+    assert_eq!(default_window["start_line"], 18);
+    assert_eq!(default_window["end_line"], 20);
+    assert_eq!(default_window["matching_lines"], json!([20]));
+    assert_eq!(default_window["browser_calls"], 0);
+    let narrow = view(&[
+        "--find",
+        "line 20",
+        "--line-count",
+        "3",
+        "--context-lines",
+        "1",
+    ]);
+    assert_eq!(narrow["start_line"], 19);
+    assert_eq!(narrow["end_line"], 21);
+    let head = view(&[
+        "--find",
+        "line 2",
+        "--line-count",
+        "3",
+        "--context-lines",
+        "12",
+    ]);
+    assert_eq!(head["start_line"], 1);
+    assert!(
+        head["text"]
+            .as_str()
+            .unwrap()
+            .lines()
+            .any(|l| l == "line 2")
+    );
+    assert!(!home.exists());
+    // The flag range is enforced before any file is read.
+    let out = command(&home)
+        .args([
+            "view",
+            file.to_str().unwrap(),
+            "--find",
+            "line 20",
+            "--context-lines",
+            "201",
+        ])
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+}
+
+#[test]
 fn malformed_action_fails_before_any_runtime_or_output_is_created() {
     let d = tempfile::tempdir().unwrap();
     let home = d.path().join("no-daemon");
