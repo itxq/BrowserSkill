@@ -160,7 +160,10 @@ fn base_definitions() -> Vec<Value> {
             "Perform one input action on the task tab. Put the target and values in params using \
              protocol fields: click, hover, focus, blur, scroll_to {ref or selector}; fill \
              {ref or selector, value}; select {ref or selector, values}; press {key, optional ref \
-             or selector}; wheel {delta_x, delta_y}; drag {source, target or delta, mode}; \
+             or selector}; wheel {delta_x, delta_y}; drag {source, target or delta, mode}; click \
+             on a Canvas visual ref also takes capture_id, image_x and image_y from that ref's \
+             screenshot, in original PNG dimensions (all three together, no selector; same as \
+             `bsk click --capture`); \
              raw_mouse {actions: ordered pressed/moved/released viewport-coordinate payloads, \
              escape hatch for canvas surfaces with no ref}; upload \
              {ref or selector, files, optional mode}; download {ref or selector, out, optional \
@@ -2367,7 +2370,9 @@ struct InteractArgs {
     /// Task tab; defaults to the session's current task tab.
     tab_id: Option<i64>,
     /// Action fields with protocol names. Targets: ref (observed @eN) or selector (CSS in the
-    /// main document or accessible iframes). click: button, click_count, modifiers. fill: value,
+    /// main document or accessible iframes). click: button, click_count, modifiers, and for a
+    /// Canvas visual ref the screenshot's capture_id with image_x/image_y in original PNG
+    /// dimensions (all three or none, and never with selector). fill: value,
     /// clear_before. select: values. press: key (Enter, a, Ctrl+A), modifiers, hold_ms. evaluate:
     /// expression, unverified (last resort; not with observation, expect or depends_on). wheel:
     /// delta_x, delta_y. drag: source and target ({ref} or {selector}) or delta ({x, y}), mode,
@@ -5487,6 +5492,99 @@ pub(crate) mod tests {
                 .as_str()
                 .unwrap()
                 .contains("wait_until does not apply to sync")
+        );
+    }
+
+    #[test]
+    fn interact_click_forwards_capture_point_params_like_bsk_click() {
+        let prepared = interact_prepare(
+            args(json!({
+                "action": "click", "session": "s1",
+                "params": {
+                    "ref": "@e3", "capture_id": "cap-1", "image_x": 120.5, "image_y": 42.0,
+                    "click_count": 2, "button": "left",
+                },
+                "context": "ctx-1",
+            })),
+            None,
+        )
+        .unwrap();
+        let Prepared::Single {
+            ctx,
+            method,
+            params,
+            ..
+        } = prepared
+        else {
+            panic!("expected a single action");
+        };
+        assert_eq!(method, Method::ToolClick);
+        let params = ctx.prepare_params(&method, Some(params)).unwrap().unwrap();
+        assert_eq!(params["ref"], "@e3");
+        assert_eq!(params["capture_id"], "cap-1");
+        assert_eq!(params["image_x"], 120.5);
+        assert_eq!(params["image_y"], 42.0);
+        assert_eq!(params["click_count"], 2);
+        assert_eq!(params["context_id"], "ctx-1");
+
+        // The capture point is a visual-ref action: a step keeps it on the action params.
+        let stepped = interact_prepare(
+            args(json!({
+                "action": "click", "session": "s1",
+                "params": {"ref": "@e3", "capture_id": "cap-1", "image_x": 12.0, "image_y": 30.0},
+                "observation": "obs-1",
+                "sync_after": true,
+            })),
+            None,
+        )
+        .unwrap();
+        let Prepared::Step { params, .. } = stepped else {
+            panic!("expected a step");
+        };
+        assert_eq!(params["capture_id"], "cap-1");
+        assert_eq!(params["image_x"], 12.0);
+
+        // requires_all semantics come from the CLI validator: all three or none, never
+        // together with selector, never a bare capture_id.
+        let error = |value: Value| match interact_prepare(args(value), None) {
+            Err(err) => err.to_string(),
+            Ok(_) => panic!("expected a validation error"),
+        };
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"ref":"@e3","capture_id":"cap-1"}}))
+            .contains("capture_id, image_x, and image_y")
+        );
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"ref":"@e3","image_x":1.0,"image_y":2.0}}))
+            .contains("capture_id, image_x, and image_y")
+        );
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"selector":"#canvas","capture_id":"cap-1","image_x":1.0,"image_y":2.0}}))
+            .contains("visual point click requires ref, not selector")
+        );
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"capture_id":"cap-1","image_x":1.0,"image_y":2.0}}))
+            .contains("non-empty ref")
+        );
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"ref":"@e3","capture_id":"   ","image_x":1.0,"image_y":2.0}}))
+            .contains("non-empty capture_id")
+        );
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"ref":"@e3","capture_id":"cap-1","image_x":-1.0,"image_y":2.0}}))
+            .contains("non-negative finite")
+        );
+        assert!(
+            error(json!({"action":"click","session":"s",
+                "params":{"ref":"@e3","capture_id":"cap-1","image_x":1.0,"image_y":2.0,
+                    "click_count":5}}))
+            .contains("click_count must be 1 or 2")
         );
     }
 }
