@@ -684,7 +684,7 @@ impl Output {
     }
 
     pub(crate) fn finish(self, reply: Value, exit: u8, compact: bool) -> Result<(), CliError> {
-        let (reply, exit) = self.finish_value(reply, exit);
+        let (reply, exit) = self.finish_value(reply, exit, true);
         let rendered = if compact {
             serde_json::to_string(&reply)
         } else {
@@ -698,9 +698,17 @@ impl Output {
         }
     }
 
-    /// The reply after [`Self::apply`], with cancellation recorded the same way for both callers.
-    pub(crate) fn finish_value(mut self, mut reply: Value, mut exit: u8) -> (Value, u8) {
-        if business_rpc::cancel_requested() {
+    /// The reply after [`Self::apply`]. `check_cli_cancel` only for the CLI
+    /// process path: its SIGINT flag is process-global and never reset, so a
+    /// long-lived MCP channel must not consult it (MCP cancellations go through
+    /// `CallControl` and are recorded on their own path).
+    pub(crate) fn finish_value(
+        mut self,
+        mut reply: Value,
+        mut exit: u8,
+        check_cli_cancel: bool,
+    ) -> (Value, u8) {
+        if check_cli_cancel && business_rpc::cancel_requested() {
             reply["ok"] = false.into();
             reply["cancelled"] = true.into();
             reply["phase"] = "cancelled".into();
@@ -857,6 +865,21 @@ mod tests {
         assert_eq!(run(&a, false, true, false)["observation"]["text"], "@vom 1");
     }
 
+    fn finish_value_cli_cancel_flag_scoped_to_cli_path_only() {
+        business_rpc::set_cancel_requested_for_test(true);
+        // MCP 长驻通道（check_cli_cancel=false）：进程级 SIGINT 旗标不得改写成功结果
+        let match_text: Vec<String> = Vec::new();
+        let output = Output::prepare("s", None, None, &match_text, 12).unwrap();
+        let (reply, exit) = output.finish_value(json!({"tab_id":42}), 0, false);
+        assert_eq!(exit, 0);
+        assert_eq!(reply["cancelled"], Value::Null);
+        // CLI 进程路径（true）：旗标置位时按取消记账
+        let output = Output::prepare("s", None, None, &match_text, 12).unwrap();
+        let (reply, exit) = output.finish_value(json!({"tab_id":42}), 0, true);
+        assert_ne!(exit, 0);
+        assert_eq!(reply["cancelled"], true);
+        business_rpc::set_cancel_requested_for_test(false);
+    }
     #[test]
     fn one_action_wait_and_sync_are_serial_and_pin_the_actual_tab() {
         let a = args();

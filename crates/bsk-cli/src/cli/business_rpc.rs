@@ -527,6 +527,13 @@ pub(super) fn cancel_requested() -> bool {
     CANCEL_REQUESTED.load(Ordering::Relaxed)
 }
 
+/// Test-only: flip the process-global SIGINT flag. The caller must reset it to
+/// false afterwards — the flag is never reset in production.
+#[cfg(test)]
+pub(super) fn set_cancel_requested_for_test(on: bool) {
+    CANCEL_REQUESTED.store(on, Ordering::Relaxed);
+}
+
 /// Verify daemon protocol compatibility against v2.0 baseline.
 pub(crate) fn check_daemon_protocol(protocol: &str) -> anyhow::Result<()> {
     anyhow::ensure!(

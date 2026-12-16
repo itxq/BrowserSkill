@@ -2768,7 +2768,7 @@ async fn interact(link: &Link, prepared: Prepared) -> Result<Reply, CliError> {
             let resolved = resolved_session.lock().unwrap().take();
             let (value, exit) = output
                 .with_resolved_session(resolved.as_deref())
-                .finish_value(value, exit);
+                .finish_value(value, exit, false);
             Ok(Reply {
                 is_error: exit != 0,
                 ..Reply::vom(value, "/post/observation/text")
@@ -3209,7 +3209,7 @@ async fn run_plan(
     let resolved = resolved_session.lock().unwrap().take();
     let (value, exit) = output
         .with_resolved_session(resolved.as_deref())
-        .finish_value(value, exit);
+        .finish_value(value, exit, false);
     Ok(Reply {
         is_error: exit != 0,
         ..Reply::vom(value, "/post/observation/text")
@@ -5857,7 +5857,7 @@ pub(crate) mod tests {
         };
         assert_eq!(args.context_lines, 2);
         assert!(args.baseline.is_some());
-        let (shown, exit) = output.finish_value(reply, 0);
+        let (shown, exit) = output.finish_value(reply, 0, false);
         assert_eq!(exit, 0);
         assert_eq!(shown["full_output_path"], json!(save_full));
         let saved: Value = serde_json::from_slice(&std::fs::read(&save_full).unwrap()).unwrap();
