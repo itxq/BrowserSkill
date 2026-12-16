@@ -58,32 +58,40 @@ export function isVisualPointRequest(params: ClickParams): boolean {
     params.capture_id !== undefined || params.image_x !== undefined || params.image_y !== undefined
   );
 }
-export function consumeVisualCapture(
+function consumeCapturePoint(
   store: RefStore,
   tabId: number,
-  params: ClickParams,
+  ref: string | null | undefined,
+  selector: string | null | undefined,
+  captureId: string | null | undefined,
+  imageX: number | null | undefined,
+  imageY: number | null | undefined,
+  clickCount: number | null | undefined,
+  requireClickCount: boolean,
 ): { capture: Capture; point: { x: number; y: number } } | RpcError {
   if (
-    !params.ref ||
-    params.selector ||
-    typeof params.capture_id !== "string" ||
-    !params.capture_id ||
-    !Number.isFinite(params.image_x) ||
-    !Number.isFinite(params.image_y) ||
-    ![1, 2].includes(params.click_count ?? 1)
+    !ref ||
+    selector ||
+    typeof captureId !== "string" ||
+    !captureId ||
+    !Number.isFinite(imageX) ||
+    !Number.isFinite(imageY) ||
+    (requireClickCount && ![1, 2].includes(clickCount ?? 1))
   )
     return rpcError(
       "invalid_params",
       "visual_capture_invalid",
-      "Canvas point clicks require a visual ref, capture_id, finite image_x/image_y and click_count 1 or 2",
+      requireClickCount
+        ? "Canvas point clicks require a visual ref, capture_id, finite image_x/image_y and click_count 1 or 2"
+        : "Canvas point drags require a visual ref, capture_id and finite image_x/image_y",
     );
-  const ref = normaliseRef(params.ref);
-  const entry = store.resolveEntry(ref);
+  const normalised = normaliseRef(ref);
+  const entry = store.resolveEntry(normalised);
   const items = captures(store);
-  const capture = items.get(ref);
+  const capture = items.get(normalised);
   if (
     !capture ||
-    capture.id !== params.capture_id ||
+    capture.id !== captureId ||
     entry !== capture.entry ||
     entry.kind !== "visual-region" ||
     entry.candidate.document.tabId !== tabId
@@ -93,15 +101,15 @@ export function consumeVisualCapture(
       "visual_capture_stale",
       "capture expired, consumed or does not match the current visual ref; observe and screenshot again",
     );
-  const x = params.image_x!,
-    y = params.image_y!;
+  const x = imageX!,
+    y = imageY!;
   if (x < 0 || y < 0 || x >= capture.width || y >= capture.height)
     return rpcError(
       "invalid_params",
       "visual_coordinate_invalid",
       "image coordinates must be inside the original PNG dimensions",
     );
-  items.delete(ref); // Before the first await or input: never dispatch twice with this image.
+  items.delete(normalised); // Before the first await or input: never dispatch twice with this image.
   return {
     capture,
     point: {
@@ -109,4 +117,41 @@ export function consumeVisualCapture(
       y: capture.mapping.crop.y + (y / capture.height) * capture.mapping.crop.height,
     },
   };
+}
+export function consumeVisualCapture(
+  store: RefStore,
+  tabId: number,
+  params: ClickParams,
+): { capture: Capture; point: { x: number; y: number } } | RpcError {
+  return consumeCapturePoint(
+    store,
+    tabId,
+    params.ref,
+    params.selector,
+    params.capture_id,
+    params.image_x,
+    params.image_y,
+    params.click_count,
+    true,
+  );
+}
+export function consumeVisualDragCapture(
+  store: RefStore,
+  tabId: number,
+  source: { ref?: string; selector?: string },
+  captureId: string | undefined,
+  imageX: number | undefined,
+  imageY: number | undefined,
+): { capture: Capture; point: { x: number; y: number } } | RpcError {
+  return consumeCapturePoint(
+    store,
+    tabId,
+    source.ref,
+    source.selector,
+    captureId,
+    imageX,
+    imageY,
+    undefined,
+    false,
+  );
 }

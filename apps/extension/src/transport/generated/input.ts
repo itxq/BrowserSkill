@@ -3068,6 +3068,12 @@ export interface DownloadResult {
 export interface DragParams {
   button?: MouseButton;
   /**
+   * Single-use capture returned by a visual-ref screenshot of `source`;
+   * anchors the source at the captured canvas point instead of the element
+   * action point. Requires image coordinates and forbids source offsets.
+   */
+  capture_id?: string;
+  /**
    * Context actually returned by sync. Reusable for target-policy DOM actions;
    * strict policy consumes it after one action. Never fill it from cached state.
    */
@@ -3095,6 +3101,8 @@ export interface DragParams {
    * Delay after pressing and before moving. Defaults to zero.
    */
   hold_ms?: number;
+  image_x?: number;
+  image_y?: number;
   /**
    * Defaults to press-move-release. Click-move-click requires target and zero hold.
    */

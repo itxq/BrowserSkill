@@ -1,5 +1,5 @@
 import { type FrameNodeHandle, isStaleFrameHandleError } from "@/browser-driver/frame-handles";
-import type { SessionManager } from "@/session-manager/manager";
+import type { SessionContext, SessionManager } from "@/session-manager/manager";
 import type { DragParams, DragPoint, DragResult, DragTarget, RpcError } from "@/transport/types";
 import { withClickOverlay } from "./click-overlay";
 import { attachDialogs, markDialogCursor } from "./dialogs";
@@ -17,8 +17,15 @@ import {
   resolveTargetTab,
   sendToFrameHandle,
 } from "./shared";
+import { isAbortError } from "./vom/capture-abort";
 import { pointReachesTarget } from "./target-hit";
 import { BoundedWaitError, waitBounded } from "./transfer-transaction";
+import {
+  resolveVisualRegionNow,
+  sameVisualMapping,
+  verifyVisualHit,
+} from "./visual-target";
+import { consumeVisualDragCapture } from "./visual-capture";
 
 function isOutOfProcessNode(cdp: CdpRunner, tabId: number, handle: FrameNodeHandle): boolean {
   if (!handle.frameId) return false;
@@ -73,6 +80,38 @@ export function validateDrag(p: DragParams): RpcError | null {
     (p.observation_id !== undefined && (typeof p.observation_id !== "string" || !p.observation_id))
   )
     return { code: "invalid_params", message: "invalid drag button, modifiers or observation_id" };
+  if (
+    p.capture_id !== undefined ||
+    p.image_x !== undefined ||
+    p.image_y !== undefined
+  ) {
+    if (
+      typeof p.capture_id !== "string" ||
+      !p.capture_id ||
+      !Number.isFinite(p.image_x) ||
+      !Number.isFinite(p.image_y)
+    )
+      return {
+        code: "invalid_params",
+        message: "capture drag requires capture_id with finite image_x/image_y",
+      };
+    if (p.source.selector || p.source.offset)
+      return {
+        code: "invalid_params",
+        message:
+          "capture drag anchors the source at the captured point; source selectors and offsets do not apply",
+      };
+    if (p.mode === "click-move-click")
+      return {
+        code: "invalid_params",
+        message: "capture drag supports press-move-release only",
+      };
+    if (!p.delta)
+      return {
+        code: "invalid_params",
+        message: "capture drag requires a --dx/--dy delta destination",
+      };
+  }
   return null;
 }
 
@@ -139,6 +178,21 @@ export async function handleDrag(
         if (denied) return denied;
         document = { tabId: tab.tabId, revision: ctx.refStore.documentRevision(tab.tabId) };
         cdp.trackSessionTab?.(ctx.sessionId, tab.tabId);
+        if (params.capture_id !== undefined) {
+          // Capture-anchored drag: skip the DOM source path (scroll/geometry/
+          // element hit) entirely — the visual mapping is validated per-step.
+          return withInputReady(
+            ctx,
+            tab.tabId,
+            {
+              ...deps,
+              deadline,
+              preserveWindowFocus: true,
+              registerCleanup: inputDeps.registerClickCleanup,
+            },
+            (input) => dragVisualPoint(ctx, tab.tabId, params, deps, cdp, input.markSent),
+          );
+        }
         const resolve = (spec: DragTarget) =>
           resolveActionTarget(cdp, ctx, tab, spec, "drag", true);
         const source = await resolve(params.source);
@@ -186,7 +240,21 @@ export async function handleDrag(
                 message:
                   "offsets within out-of-process frames are not supported; use an element ref at the desired point",
               };
-            const start = offset(startGeometry.actionPoint, params.source.offset);
+            let start = offset(startGeometry.actionPoint, params.source.offset);
+            if (params.capture_id !== undefined) {
+              // Anchor at the captured canvas point; the hit test below still
+              // proves the point lands on the source element after any scroll.
+              const consumed = consumeVisualDragCapture(
+                ctx.refStore,
+                tab.tabId,
+                params.source,
+                params.capture_id,
+                params.image_x,
+                params.image_y,
+              );
+              if (isRpcError(consumed)) return consumed;
+              start = consumed.point;
+            }
             const end = endGeometry
               ? offset(endGeometry.actionPoint, params.target?.offset)
               : offset(start, params.delta);
@@ -468,4 +536,132 @@ export async function handleDrag(
   return isRpcError(outcome)
     ? { ...outcome, data: { ...outcome.data, effect_state: attempted ? "unknown" : "none" } }
     : outcome;
+}
+
+/** Capture-anchored drag: the source is a canvas point from a visual capture,
+ * validated like the visual-click path (mapping + hit at press and release).
+ * The destination is a viewport delta; no DOM source resolution or scrolling
+ * happens, so the capture mapping stays authoritative. */
+async function dragVisualPoint(
+  ctx: SessionContext,
+  tabId: number,
+  params: DragParams,
+  deps: InteractionDeps,
+  cdp: CdpRunner,
+  markSent: () => void,
+): Promise<DragResult | RpcError> {
+  const consumed = consumeVisualDragCapture(
+    ctx.refStore,
+    tabId,
+    params.source,
+    params.capture_id,
+    params.image_x,
+    params.image_y,
+  );
+  if (isRpcError(consumed)) return consumed;
+  const { capture, point: start } = consumed;
+  const delta = params.delta!;
+  const end = { x: start.x + delta.x, y: start.y + delta.y };
+  const changed = () =>
+    rpcError(
+      "not_found",
+      "visual_capture_stale",
+      "visual target, mapping or hit target changed; observe and screenshot again",
+    );
+  const validate = async (): Promise<RpcError | null> => {
+    if (
+      ctx.refStore.resolveEntry(capture.ref) !== capture.entry ||
+      ctx.refStore.revision !== capture.generation
+    )
+      return changed();
+    const current = await resolveVisualRegionNow(cdp, capture.entry.candidate, deps.signal);
+    if (isRpcError(current)) return current;
+    if (!sameVisualMapping(capture.mapping, current)) return changed();
+    if (
+      !(await verifyVisualHit(cdp, current, start, deps.signal)) ||
+      !(await verifyVisualHit(cdp, current, end, deps.signal))
+    )
+      return changed();
+    return null;
+  };
+  const button = params.button ?? "left";
+  const buttons = { left: 1, right: 2, middle: 4 }[button];
+  const modifiers = modifiersBitfield(params.modifiers);
+  const cursor = markDialogCursor(deps.cdp, tabId);
+  const duration = params.duration_ms ?? 500;
+  const steps = Math.max(2, Math.min(48, Math.round(duration / 16)));
+  const pause = async (ms: number) => {
+    if (ms <= 0) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, ms));
+  };
+  try {
+    deps.cdp.trackSessionTab?.(ctx.sessionId, tabId);
+    return await withClickOverlay<DragResult | RpcError>(
+      tabId,
+      start,
+      deps,
+      async (verifyOverlay) => {
+        const invalid = await validate();
+        if (invalid) return { ...invalid, data: { ...invalid.data, effect_state: "none" } };
+        await cdp.send(tabId, "Input.dispatchMouseEvent", {
+          type: "mouseMoved",
+          ...start,
+          modifiers,
+        });
+        const blocked = await verifyOverlay();
+        if (blocked) return blocked;
+        markSent();
+        deps.onInputSent?.(tabId);
+        await cdp.send(tabId, "Input.dispatchMouseEvent", {
+          type: "mousePressed",
+          ...start,
+          button,
+          buttons,
+          modifiers,
+          clickCount: 1,
+        });
+        await pause(params.hold_ms ?? 0);
+        const started = Date.now();
+        for (let step = 1; step <= steps; step++) {
+          await pause((started + (duration * step) / steps) - Date.now());
+          const ratio = step / steps;
+          await cdp.send(tabId, "Input.dispatchMouseEvent", {
+            type: "mouseMoved",
+            x: start.x + (end.x - start.x) * ratio,
+            y: start.y + (end.y - start.y) * ratio,
+            button,
+            buttons,
+            modifiers,
+          });
+        }
+        await cdp.send(tabId, "Input.dispatchMouseEvent", {
+          type: "mouseMoved",
+          ...end,
+          button,
+          buttons,
+          modifiers,
+        });
+        await cdp.send(tabId, "Input.dispatchMouseEvent", {
+          type: "mouseReleased",
+          ...end,
+          button,
+          buttons: 0,
+          modifiers,
+          clickCount: 1,
+        });
+        return attachDialogs(deps.cdp, tabId, cursor, {
+          tab_id: tabId,
+          source: start,
+          target: end,
+        });
+      },
+      true, // Visual target validation also needs the page blocker bypassed.
+    );
+  } catch (error) {
+    return {
+      code: deps.signal?.aborted || isAbortError(error) ? "cancelled" : "cdp_failed",
+      message: error instanceof Error ? error.message : String(error),
+      data: { effect_state: "none" },
+    };
+  }
 }
