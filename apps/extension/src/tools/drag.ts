@@ -190,7 +190,10 @@ export async function handleDrag(
               preserveWindowFocus: true,
               registerCleanup: inputDeps.registerClickCleanup,
             },
-            (input) => dragVisualPoint(ctx, tab.tabId, params, deps, cdp, input.markSent),
+            (input) =>
+              dragVisualPoint(ctx, tab.tabId, params, deps, inputDeps, cdp, input.markSent, () => {
+                attempted = true;
+              }),
           );
         }
         const resolve = (spec: DragTarget) =>
@@ -240,21 +243,7 @@ export async function handleDrag(
                 message:
                   "offsets within out-of-process frames are not supported; use an element ref at the desired point",
               };
-            let start = offset(startGeometry.actionPoint, params.source.offset);
-            if (params.capture_id !== undefined) {
-              // Anchor at the captured canvas point; the hit test below still
-              // proves the point lands on the source element after any scroll.
-              const consumed = consumeVisualDragCapture(
-                ctx.refStore,
-                tab.tabId,
-                params.source,
-                params.capture_id,
-                params.image_x,
-                params.image_y,
-              );
-              if (isRpcError(consumed)) return consumed;
-              start = consumed.point;
-            }
+            const start = offset(startGeometry.actionPoint, params.source.offset);
             const end = endGeometry
               ? offset(endGeometry.actionPoint, params.target?.offset)
               : offset(start, params.delta);
@@ -547,8 +536,10 @@ async function dragVisualPoint(
   tabId: number,
   params: DragParams,
   deps: InteractionDeps,
+  inputDeps: InteractionDeps,
   cdp: CdpRunner,
   markSent: () => void,
+  onAttempted: () => void,
 ): Promise<DragResult | RpcError> {
   const consumed = consumeVisualDragCapture(
     ctx.refStore,
@@ -596,10 +587,12 @@ async function dragVisualPoint(
   };
   try {
     deps.cdp.trackSessionTab?.(ctx.sessionId, tabId);
+    // Same cleanup registration as the DOM path: the overlay bypass counter and
+    // passthrough lease must be released when the deadline retires this gesture.
     return await withClickOverlay<DragResult | RpcError>(
       tabId,
       start,
-      deps,
+      { ...inputDeps, cdp },
       async (verifyOverlay) => {
         const invalid = await validate();
         if (invalid) return { ...invalid, data: { ...invalid.data, effect_state: "none" } };
@@ -611,6 +604,7 @@ async function dragVisualPoint(
         const blocked = await verifyOverlay();
         if (blocked) return blocked;
         markSent();
+        onAttempted();
         deps.onInputSent?.(tabId);
         await cdp.send(tabId, "Input.dispatchMouseEvent", {
           type: "mousePressed",
