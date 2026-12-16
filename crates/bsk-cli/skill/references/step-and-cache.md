@@ -23,8 +23,8 @@ bsk step --session SID --context CURRENT --action click \
 Replace every example ref/selector with actual observed evidence. `--params` uses
 existing protocol fields: `ref` or `selector`; `key` for press; `value` for fill;
 `values` for select; `source`, `target`/`delta`, `mode` for drag; `url` for navigate.
-Supported actions are click, press, fill, hover, select, drag, scroll-to, wheel and
-navigate. No shell or script is executed. Session, tab, context, `--observation` and
+Supported actions are click, press, fill, hover, select, drag, scroll-to, wheel,
+raw-mouse and navigate. No shell or script is executed. Session, tab, context, `--observation` and
 `--expect` are CLI flags; `--depends-on` is for strict policy only. Unknown fields and conflicting targets fail before the action.
 Each command authorizes one action, never a sequence of decisions.
 
