@@ -239,6 +239,7 @@ export function applyHiddenTextExclusions<T extends DecodedNode>(
   nodes: ReadonlyMap<number, T>,
   excludedBackendNodeIds: Set<number>,
   explicitLayoutScale?: number,
+  causes?: Map<number, string>,
 ): void {
   const scale = inferLayoutScale(input, explicitLayoutScale);
 
@@ -772,7 +773,7 @@ export function applyHiddenTextExclusions<T extends DecodedNode>(
     return false;
   };
 
-  const excludeSubtree = (rootId: number): void => {
+  const excludeSubtree = (rootId: number, cause: string): void => {
     const queue = [rootId];
     while (queue.length > 0) {
       const curId = queue.pop()!;
@@ -785,6 +786,7 @@ export function applyHiddenTextExclusions<T extends DecodedNode>(
         continue;
       }
       excludedBackendNodeIds.add(curId);
+      if (causes && nodes.get(curId)?.tag === "canvas") causes.set(curId, cause);
       for (const ch of childrenByParent.get(curId) ?? []) {
         queue.push(ch.backendNodeId);
       }
@@ -824,7 +826,7 @@ export function applyHiddenTextExclusions<T extends DecodedNode>(
       }
       continue;
     }
-    excludeSubtree(id);
+    excludeSubtree(id, `hidden-text:${kind}`);
   }
 
   if (offscreenTextNodes.length > 0) {
@@ -885,6 +887,8 @@ export interface DocumentIndex<T extends DecodedNode = NodeFacts> {
   readonly nodes: ReadonlyMap<number, T>;
   readonly ancestryComplete?: ReadonlyMap<number, boolean>;
   readonly excludedBackendNodeIds: ReadonlySet<number>;
+  /** Why a node was hidden-text/overlay excluded (canvas-tagged nodes only). */
+  readonly exclusionCauses?: ReadonlyMap<number, string>;
 }
 
 export interface DecodedDocument {
@@ -908,6 +912,7 @@ export async function buildDocumentIndex<T extends DecodedNode>(
   const checkpoint = createCaptureCheckpoint(signal);
   const nodes = new Map<number, T>();
   const overlayByNode = new Map<number, boolean>();
+  const exclusionCauses = new Map<number, string>();
   const ancestryComplete = includeVisualFacts ? new Map<number, boolean>() : undefined;
   const excludedBackendNodeIds = new Set<number>();
   for (let i = 0; i < input.length; i++) {
@@ -933,7 +938,10 @@ export async function buildDocumentIndex<T extends DecodedNode>(
       const parentOverlay = overlayByNode.get(node.parentBackendNodeId);
       if (parentOverlay !== undefined) {
         overlayByNode.set(node.backendNodeId, parentOverlay);
-        if (parentOverlay) excludedBackendNodeIds.add(node.backendNodeId);
+        if (parentOverlay) {
+          excludedBackendNodeIds.add(node.backendNodeId);
+          if (node.tag === "canvas") exclusionCauses.set(node.backendNodeId, "overlay-host");
+        }
         continue;
       }
     }
@@ -983,9 +991,14 @@ export async function buildDocumentIndex<T extends DecodedNode>(
     }
   }
   if (!options?.deferHiddenTextExclusions) {
-    applyHiddenTextExclusions(input, nodes, excludedBackendNodeIds, layoutScale);
+    applyHiddenTextExclusions(input, nodes, excludedBackendNodeIds, layoutScale, exclusionCauses);
   }
-  return { nodes, ...(ancestryComplete ? { ancestryComplete } : {}), excludedBackendNodeIds };
+  return {
+    nodes,
+    ...(ancestryComplete ? { ancestryComplete } : {}),
+    excludedBackendNodeIds,
+    ...(exclusionCauses.size ? { exclusionCauses } : {}),
+  };
 }
 
 export interface DocumentIdentity extends FrameDocumentHandle {

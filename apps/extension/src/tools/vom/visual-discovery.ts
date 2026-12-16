@@ -237,6 +237,7 @@ export async function discoverVisualCandidates(
         roots.set(current.frame.frameId, {
           ...EMPTY_VISUAL_CONTEXT,
           issue: "ownership-unresolved",
+          issueDetail: "ownership-cycle",
         });
         contexts.set(current.frame.frameId, new Map());
         break;
@@ -330,8 +331,20 @@ export async function discoverVisualCandidates(
         const pending = checkpoint();
         if (pending) await pending;
       }
-      if (node.tag !== "canvas" || document.index.excludedBackendNodeIds.has(node.backendNodeId))
+      if (node.tag !== "canvas") continue;
+      const excludedCause = document.index.exclusionCauses?.get(node.backendNodeId);
+      if (document.index.excludedBackendNodeIds.has(node.backendNodeId)) {
+        // 排除的 canvas 不再静默跳过：上报排除原因（隐藏文本候选/overlay 等）
+        issues.push({
+          tabId: document.frame.handle.tabId,
+          processKey: document.frame.processKey,
+          frameId: document.frame.frameId,
+          backendNodeId: node.backendNodeId,
+          reason: "facts-unavailable",
+          detail: `excluded:${excludedCause ?? "unknown"}`,
+        });
         continue;
+      }
       // No layout/zero size is positive evidence of no screenshot area for this node.
       if (!node.layout) continue;
       const bounds = node.layout.bounds;
@@ -380,7 +393,8 @@ export async function discoverVisualCandidates(
   // AX-only/missing documents have no Canvas nodes to carry the missing evidence.
   const reportedFrames = new Set(issues.map((issue) => issue.frameId));
   for (const document of facts.documents) {
-    const reason = roots.get(document.frame.frameId)?.issue;
+    const rootCtx = roots.get(document.frame.frameId);
+    const reason = rootCtx?.issue;
     if (
       reason &&
       !reportedFrames.has(document.frame.frameId) &&
@@ -391,6 +405,7 @@ export async function discoverVisualCandidates(
         processKey: document.frame.processKey,
         frameId: document.frame.frameId,
         reason,
+        ...(rootCtx?.issueDetail ? { detail: rootCtx.issueDetail } : {}),
       });
   }
   const pending = checkpoint();
