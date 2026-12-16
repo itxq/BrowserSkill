@@ -136,6 +136,36 @@ describe("handleRawMouse", () => {
     expect(sent).toEqual([2, 2]);
   });
 
+  it("inherits the pressed click_count when released omits it", async () => {
+    const f = await fixture();
+    const result = await f.run({
+      actions: [
+        { kind: "pressed", x: 100, y: 200, click_count: 2 },
+        { kind: "released", x: 100, y: 200 },
+      ],
+    });
+    expect(result).toMatchObject({ dispatched: 2 });
+    const sent = f.dispatched().map((c) => c.params.clickCount);
+    expect(sent).toEqual([2, 2]);
+  });
+
+  it("does not synthesize a release when the first press fails", async () => {
+    const f = await fixture();
+    f.hooks.reply = (call) => {
+      if (call.params?.type === "mousePressed") throw new Error("injected failure");
+      return undefined;
+    };
+    const result = await f.run({
+      actions: [
+        { kind: "pressed", x: 100, y: 200 },
+        { kind: "moved", x: 150, y: 210 },
+      ],
+    });
+    expect(result).toMatchObject({ code: "cdp_failed", data: { effect_state: "unknown" } });
+    // pressed 未按上即失败：不得补发任何 mouseReleased（否则 Firefox synthetic 会在原点合成点击）
+    expect(f.dispatched().filter((c) => c.params.type === "mouseReleased")).toHaveLength(0);
+  });
+
   it("releases the held button when the deadline hits mid-gesture", async () => {
     const f = await fixture();
     f.hooks.reply = (call) => {

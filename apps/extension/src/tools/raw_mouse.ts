@@ -89,6 +89,7 @@ export async function handleRawMouse(
         // 从 kind 直推会让每个 moved 都带左键按位，空白页面读出拖拽态
         let held = false;
         let heldButton: keyof typeof MOUSE_BUTTONS = "left";
+        let heldClickCount = 1;
         let lastX = 0;
         let lastY = 0;
         // 手势中途退出（超时/取消/异常）必须回收已按下的按键，
@@ -120,33 +121,39 @@ export async function handleRawMouse(
               };
             }
             const requested = action.button ?? "left";
+            const isPressed = action.kind === "pressed";
+            const isReleased = action.kind === "released";
             // 按压中的 moved/released 跟随按住的键：released 必须释放 pressed 记下的那个键
-            const button = action.kind === "pressed" || !held ? requested : heldButton;
+            const button = isPressed || !held ? requested : heldButton;
             // markSent 内含取消/超时检查，与 wheel/drag 时序对齐：首个事件派发前调用
             input.markSent();
             deps.onInputSent?.(tab.tabId);
-            if (action.kind === "pressed") {
-              held = true;
+            if (isPressed) {
+              // 回收坐标取按下点；held 等派发成功后再置位，避免「未按上却补发释放」
               heldButton = requested;
+              heldClickCount = action.click_count ?? 1;
+              lastX = action.x;
+              lastY = action.y;
             }
-            if (action.kind === "released") held = false;
             await deps.cdp.send(tab.tabId, "Input.dispatchMouseEvent", {
-              type:
-                action.kind === "pressed"
-                  ? "mousePressed"
-                  : action.kind === "released"
-                    ? "mouseReleased"
-                    : "mouseMoved",
+              type: isPressed ? "mousePressed" : isReleased ? "mouseReleased" : "mouseMoved",
               x: action.x,
               y: action.y,
               button,
-              buttons: held ? MOUSE_BUTTONS[button] : 0,
+              buttons: isReleased ? 0 : isPressed || held ? MOUSE_BUTTONS[button] : 0,
               modifiers: modifiersBitfield(action.modifiers),
-              // Firefox shim 以 released 的 clickCount 判 dblclick，与 pressed 同注入
-              ...(action.kind !== "moved" ? { clickCount: action.click_count ?? 1 } : {}),
+              // Firefox shim 以 released 的 clickCount 判 dblclick：显式值直映优先，
+              // 省略时按 gesture 语义继承该手势 pressed 的计数（schema 注释口径）
+              ...(action.kind !== "moved"
+                ? { clickCount: action.click_count ?? (isReleased && held ? heldClickCount : 1) }
+                : {}),
             });
-            lastX = action.x;
-            lastY = action.y;
+            if (isPressed) held = true;
+            if (isReleased) held = false;
+            if (!isPressed) {
+              lastX = action.x;
+              lastY = action.y;
+            }
             dispatched = index + 1;
           }
           return attachDialogs(deps.cdp, tab.tabId, cursor, {
