@@ -152,10 +152,20 @@ export function prepareVisualObservation(
     (issue) => issue.reason === "geometry-unsupported",
   ).length;
   const incomplete = discovery.issues.length - unsupported;
-  if (unsupported)
+  if (unsupported) {
+    const details = [
+      ...new Set(
+        discovery.issues.map((issue) => ("detail" in issue ? issue.detail : undefined)).filter(
+          Boolean,
+        ),
+      ),
+    ].join(", ");
     notices.push(
-      `@warning visual geometry unsupported (${unsupported} issues); no screenshot refs for those regions.`,
+      `@warning visual geometry unsupported (${unsupported} issues${
+        details ? `; detail: ${details}` : ""
+      }); no screenshot refs for those regions.`,
     );
+  }
   if (incomplete)
     notices.push(
       `@warning visual discovery incomplete (${incomplete} issues); some Canvas regions could not be verified.`,

@@ -46,6 +46,11 @@ export interface VisualContext {
   /** Overflow between an absolute target and its nearest positioned ancestor. */
   readonly unpositionedClip?: boolean;
   readonly issue?: VisualIssueReason;
+  /** First policy condition that produced `issue`, for diagnostics. */
+  readonly issueDetail?: string;
+  /** A containing-block ambiguity that can only shrink the crop; resolved by
+   * `resolveVisualRegion` once the border box is known. */
+  readonly conditionalIssue?: string;
 }
 
 export const EMPTY_VISUAL_CONTEXT: VisualContext = {
@@ -62,38 +67,45 @@ function axisRect(polygon: Polygon): boolean {
 }
 
 /** Check evidence before projectRectToViewport can reduce a polygon to its bounds. */
+export interface ProjectionIssue {
+  readonly reason: VisualIssueReason;
+  readonly detail?: string;
+}
+
 export function visualProjectionIssue(
   geometry: DocumentGeometry | undefined,
-): VisualIssueReason | undefined {
+): ProjectionIssue | undefined {
   if (!geometry || !geometry.projections.length || geometry.pageScale === undefined)
-    return "geometry-unavailable";
+    return { reason: "geometry-unavailable", detail: "no-geometry-facts" };
   if (!Number.isFinite(geometry.pageScale) || geometry.pageScale <= 0)
-    return "geometry-unavailable";
-  if (geometry.pageScale !== 1) return "geometry-unsupported";
+    return { reason: "geometry-unavailable", detail: "page-scale" };
+  if (geometry.pageScale !== 1)
+    return { reason: "geometry-unsupported", detail: `page-scale=${geometry.pageScale}` };
   const { layoutUnitsPerCssPixel, scrollCss } = geometry.coordinates;
   if (
     !Number.isFinite(layoutUnitsPerCssPixel) ||
     layoutUnitsPerCssPixel <= 0 ||
     ![scrollCss.x, scrollCss.y].every(Number.isFinite)
   )
-    return "geometry-unavailable";
+    return { reason: "geometry-unavailable", detail: "coordinates" };
   for (const projection of geometry.projections) {
     if (
       ![projection.topViewport.width, projection.topViewport.height].every(
         (n) => Number.isFinite(n) && n > 0,
       )
     )
-      return "geometry-unavailable";
-    if (projection.sourceClips.some((clip) => !axisRect(clip))) return "geometry-unsupported";
+      return { reason: "geometry-unavailable", detail: "viewport-size" };
+    if (projection.sourceClips.some((clip) => !axisRect(clip)))
+      return { reason: "geometry-unsupported", detail: "source-quad" };
     for (const edge of projection.edges) {
       if (
         ![edge.sourceViewport.width, edge.sourceViewport.height].every(
           (n) => Number.isFinite(n) && n > 0,
         )
       )
-        return "geometry-unavailable";
+        return { reason: "geometry-unavailable", detail: "edge-viewport" };
       if (!axisRect(edge.destinationQuad) || edge.destinationClips?.some((clip) => !axisRect(clip)))
-        return "geometry-unsupported";
+        return { reason: "geometry-unsupported", detail: "destination-quad" };
     }
   }
 }
@@ -137,6 +149,7 @@ function axisTransformScale(value: string): [number, number] | null {
 export interface VisualAncestor {
   readonly document: DocumentIdentity;
   readonly backendNodeId: number;
+  readonly tag?: string;
   readonly styles: Readonly<Record<string, string>>;
   /** Already in top viewport CSS units, from a source-specific adapter. */
   readonly clientBox?: ViewportRect | null;
@@ -199,6 +212,22 @@ export function extendVisualContext(
     scale.some((n) => n !== 1);
   const hidden = parent.hidden || opacity === 0 || styles.display === "none";
   let issue = parent.issue;
+  let detail = parent.issueDetail;
+  let conditional = parent.conditionalIssue;
+  // First unsupported mark wins; later checks keep the existing reason.
+  const markUnsupported = (code: string) => {
+    if (!issue) {
+      issue = "geometry-unsupported";
+      detail = node.tag ? `${node.tag}:${code}` : code;
+    }
+  };
+  // A containing-block escape (positioned node under an unanchored clip) can
+  // only shrink the crop, so it is resolved later against the actual border box.
+  const markConditional = (code: string) => {
+    if (!issue && !conditional) {
+      conditional = node.tag ? `${node.tag}:${code}` : code;
+    }
+  };
   if (
     !Number.isFinite(opacity) ||
     !Number.isFinite(zoom) ||
@@ -210,7 +239,13 @@ export function extendVisualContext(
   if (!styles.transform || !styles["clip-path"] || !styles["mask-image"])
     issue ??= "facts-unavailable";
   else if (!transformScale || styles["clip-path"] !== "none" || styles["mask-image"] !== "none")
-    issue ??= "geometry-unsupported";
+    markUnsupported(
+      !transformScale
+        ? `transform=${styles.transform}`
+        : styles["clip-path"] !== "none"
+          ? `clip-path=${styles["clip-path"]}`
+          : `mask=${styles["mask-image"]}`,
+    );
 
   if (
     !["rotate", "scale", "perspective", "clip", "contain", "overflow-clip-margin"].every(
@@ -225,17 +260,28 @@ export function extendVisualContext(
     styles.clip !== "auto" ||
     /(?:^|\s)(paint|strict|content)(?:$|\s)/.test(styles.contain)
   )
-    issue ??= "geometry-unsupported";
+    markUnsupported(
+      !scaleSupported
+        ? `scale=${styles.scale}`
+        : !["none", "0deg"].includes(styles.rotate)
+          ? `rotate=${styles.rotate}`
+          : styles.perspective !== "none"
+            ? `perspective=${styles.perspective}`
+            : styles.clip !== "auto"
+              ? `clip=${styles.clip}`
+              : `contain=${styles.contain}`,
+    );
   // Do not pretend every DOM ancestor clips out-of-flow descendants. Support
-  // the ordinary positioned-container case; other containing-block cases stay explicit.
+  // the ordinary positioned-container case; other containing-block cases stay
+  // explicit, but are only fatal when the clip actually trims the border box.
   if (
     (styles.position === "absolute" && parent.unpositionedClip) ||
     (styles.position === "fixed" && parent.localClip)
   )
-    issue ??= "geometry-unsupported";
+    markConditional(`position=${styles.position}+clip`);
   const overflow = [styles["overflow-x"], styles["overflow-y"]];
   if (clipContents && overflow.includes("clip") && styles["overflow-clip-margin"] !== "0px")
-    issue ??= "geometry-unsupported";
+    markUnsupported(`overflow-clip-margin=${styles["overflow-clip-margin"]}`);
   if (
     overflow.some(
       (value) => !["visible", "hidden", "clip", "scroll", "auto", "overlay"].includes(value),
@@ -246,7 +292,7 @@ export function extendVisualContext(
   let clip = parent.clip;
   let clips = parent.clips;
   if (clipContents && (x || y)) {
-    if (transformed) issue ??= "geometry-unsupported";
+    if (transformed) markUnsupported("clip+transformed");
     const box = node.clientBox;
     if (
       !box ||
@@ -279,6 +325,8 @@ export function extendVisualContext(
     hidden,
     transformed,
     issue,
+    ...(detail ? { issueDetail: detail } : {}),
+    ...(conditional ? { conditionalIssue: conditional } : {}),
     clip,
     clips,
     localClip: parent.localClip || clipsHere,
@@ -334,6 +382,21 @@ export function resolveVisualRegion(input: {
     Object.values(context.clip).some(Number.isNaN)
   )
     return { status: "unavailable", reason: "geometry-unavailable" };
+  if (context.conditionalIssue) {
+    // A containing-block escape can only shrink the crop. When the border box
+    // fits entirely inside the clip and the visible frame, no clip can trim it
+    // and the ambiguity cannot change the result; otherwise stay explicit.
+    const fullyInside =
+      borderBox.x >= context.clip.left &&
+      borderBox.y >= context.clip.top &&
+      borderBox.x + borderBox.width <= context.clip.right &&
+      borderBox.y + borderBox.height <= context.clip.bottom &&
+      borderBox.x >= frameVisibleBox.x &&
+      borderBox.y >= frameVisibleBox.y &&
+      borderBox.x + borderBox.width <= frameVisibleBox.x + frameVisibleBox.width &&
+      borderBox.y + borderBox.height <= frameVisibleBox.y + frameVisibleBox.height;
+    if (!fullyInside) return { status: "unavailable", reason: "geometry-unsupported" };
+  }
   const x = Math.max(frameVisibleBox.x, context.clip.left);
   const y = Math.max(frameVisibleBox.y, context.clip.top);
   const right = Math.min(frameVisibleBox.x + frameVisibleBox.width, context.clip.right);

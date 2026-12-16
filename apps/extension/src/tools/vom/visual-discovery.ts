@@ -50,6 +50,8 @@ export type VisualDiscoveryIssue =
       readonly frameId: string;
       readonly backendNodeId?: number;
       readonly reason: VisualIssueReason;
+      /** First policy condition that produced `reason`, for diagnostics. */
+      readonly detail?: string;
     };
 
 export interface VisualDiscoveryResult {
@@ -176,6 +178,7 @@ export async function discoverVisualCandidates(
           const ancestor = {
             document: document.identity,
             backendNodeId: current.backendNodeId,
+            tag: current.tag,
             styles: current.layout.styles,
             clientBox: clientBox(current, document),
           };
@@ -273,12 +276,16 @@ export async function discoverVisualCandidates(
         }
       } else if (frame.frameId !== facts.rootFrameId)
         root = { ...root, issue: "ownership-unresolved" };
-      root = {
-        ...root,
-        issue:
-          root.issue ??
-          (!doc.identity ? "identity-unverified" : visualProjectionIssue(doc.geometry)),
-      };
+      if (!root.issue) {
+        const projectionIssue = doc.identity ? visualProjectionIssue(doc.geometry) : undefined;
+        if (projectionIssue)
+          root = {
+            ...root,
+            issue: !doc.identity ? "identity-unverified" : projectionIssue.reason,
+            ...(projectionIssue.detail ? { issueDetail: projectionIssue.detail } : {}),
+          };
+        else if (!doc.identity) root = { ...root, issue: "identity-unverified" };
+      }
       if (doc.identity) {
         const parentPath = frame.parentFrameId ? framePaths.get(frame.parentFrameId) : undefined;
         if (!frame.parentFrameId && frame.frameId === facts.rootFrameId)
@@ -328,6 +335,7 @@ export async function discoverVisualCandidates(
           frameId: document.frame.frameId,
           backendNodeId: node.backendNodeId,
           reason: region.reason,
+          ...(context.issueDetail ? { detail: context.issueDetail } : {}),
         });
       } else if (region.status === "available" && document.identity) {
         const label = node.attrs["aria-label"]?.trim() || node.attrs.title?.trim();
