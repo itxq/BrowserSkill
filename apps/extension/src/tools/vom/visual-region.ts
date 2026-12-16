@@ -228,6 +228,17 @@ export function extendVisualContext(
       conditional = node.tag ? `${node.tag}:${code}` : code;
     }
   };
+  // Same first-mark-wins bookkeeping for the incomplete family; the code names
+  // the exact missing evidence so VOM warnings can be triaged remotely.
+  const markIssue = (
+    reason: "facts-unavailable" | "geometry-unavailable",
+    code: string,
+  ) => {
+    if (!issue) {
+      issue = reason;
+      detail = node.tag ? `${node.tag}:${code}` : code;
+    }
+  };
   if (
     !Number.isFinite(opacity) ||
     !Number.isFinite(zoom) ||
@@ -235,9 +246,21 @@ export function extendVisualContext(
     !styles.display ||
     !styles.visibility
   )
-    issue ??= "facts-unavailable";
+    markIssue(
+      "facts-unavailable",
+      !Number.isFinite(opacity)
+        ? `opacity=${styles.opacity}`
+        : !Number.isFinite(zoom) || zoom <= 0
+          ? `zoom=${styles.zoom}`
+          : !styles.display
+            ? "display"
+            : "visibility",
+    );
   if (!styles.transform || !styles["clip-path"] || !styles["mask-image"])
-    issue ??= "facts-unavailable";
+    markIssue(
+      "facts-unavailable",
+      !styles.transform ? "transform" : !styles["clip-path"] ? "clip-path" : "mask-image",
+    );
   else if (!transformScale || styles["clip-path"] !== "none" || styles["mask-image"] !== "none")
     markUnsupported(
       !transformScale
@@ -252,7 +275,13 @@ export function extendVisualContext(
       (key) => styles[key],
     )
   )
-    issue ??= "facts-unavailable";
+    markIssue(
+      "facts-unavailable",
+      ["rotate", "scale", "perspective", "clip", "contain", "overflow-clip-margin"]
+        .filter((key) => !styles[key])
+        .map((key) => `missing-${key}`)
+        .join("+"),
+    );
   else if (
     !scaleSupported ||
     !["none", "0deg"].includes(styles.rotate) ||
@@ -287,7 +316,7 @@ export function extendVisualContext(
       (value) => !["visible", "hidden", "clip", "scroll", "auto", "overlay"].includes(value),
     )
   )
-    issue ??= "facts-unavailable";
+    markIssue("facts-unavailable", `overflow=${overflow.join("/")}`);
   const [x, y] = overflow.map((value) => value !== "visible");
   let clip = parent.clip;
   let clips = parent.clips;
@@ -300,7 +329,7 @@ export function extendVisualContext(
       box.width < 0 ||
       box.height < 0
     )
-      issue ??= "geometry-unavailable";
+      markIssue("geometry-unavailable", "client-box");
     else {
       clip = {
         left: x ? Math.max(clip.left, box.x) : clip.left,
@@ -344,7 +373,7 @@ export function extendVisualContext(
 export type VisualRegionResult =
   | { status: "available"; borderBox: ViewportRect; crop: ViewportRect; clips?: VisualClipSource }
   | { status: "empty" }
-  | { status: "unavailable"; reason: VisualIssueReason };
+  | { status: "unavailable"; reason: VisualIssueReason; detail?: string };
 
 /** Box and frameVisibleBox must come from the same box kind (Canvas border-box).
  * Frame/viewport clipping is supplied by the shared geometry adapter. */
@@ -357,9 +386,19 @@ export function resolveVisualRegion(input: {
   const { borderBox, frameVisibleBox, context, visibility } = input;
   if (context.hidden || visibility === "hidden" || visibility === "collapse")
     return { status: "empty" };
-  if (context.issue) return { status: "unavailable", reason: context.issue };
-  if (visibility !== "visible") return { status: "unavailable", reason: "facts-unavailable" };
-  if (!borderBox) return { status: "unavailable", reason: "geometry-unavailable" };
+  if (context.issue)
+    return {
+      status: "unavailable",
+      reason: context.issue,
+      ...(context.issueDetail ? { detail: context.issueDetail } : {}),
+    };
+  if (visibility !== "visible")
+    return {
+      status: "unavailable",
+      reason: "facts-unavailable",
+      detail: `visibility=${visibility}`,
+    };
+  if (!borderBox) return { status: "unavailable", reason: "geometry-unavailable", detail: "no-border-box" };
   if (!frameVisibleBox) return { status: "empty" };
   if (
     ![
@@ -373,7 +412,7 @@ export function resolveVisualRegion(input: {
       frameVisibleBox.height,
     ].every(Number.isFinite)
   )
-    return { status: "unavailable", reason: "geometry-unavailable" };
+    return { status: "unavailable", reason: "geometry-unavailable", detail: "non-finite-box" };
   if (
     borderBox.width <= 0 ||
     borderBox.height <= 0 ||
@@ -381,7 +420,7 @@ export function resolveVisualRegion(input: {
     frameVisibleBox.height < 0 ||
     Object.values(context.clip).some(Number.isNaN)
   )
-    return { status: "unavailable", reason: "geometry-unavailable" };
+    return { status: "unavailable", reason: "geometry-unavailable", detail: "non-positive-size" };
   if (context.conditionalIssue) {
     // A containing-block escape can only shrink the crop. When the border box
     // fits entirely inside the clip and the visible frame, no clip can trim it

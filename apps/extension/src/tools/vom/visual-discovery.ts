@@ -143,9 +143,13 @@ export async function discoverVisualCandidates(
         !document.index.ancestryComplete?.get(node.backendNodeId) ||
         path.length >= document.index.nodes.size
       ) {
+        const rootCtx = roots.get(document.frame.frameId)!;
         const incomplete = {
-          ...roots.get(document.frame.frameId)!,
-          issue: roots.get(document.frame.frameId)!.issue ?? ("ancestry-incomplete" as const),
+          ...rootCtx,
+          issue: rootCtx.issue ?? ("ancestry-incomplete" as const),
+          ...(rootCtx.issue || rootCtx.issueDetail
+            ? {}
+            : { issueDetail: "ancestry-walk-incomplete" }),
         };
         cache.set(node.backendNodeId, { self: incomplete, children: incomplete });
         break;
@@ -173,7 +177,14 @@ export async function discoverVisualCandidates(
         if (!current.layout) {
           // An element without layout is not evidence that descendants are hidden
           // (e.g. a boxless ancestor). Keep the missing style evidence explicit.
-          self = children = { ...parent, issue: parent.issue ?? "facts-unavailable" };
+          self = children =
+            parent.issue !== undefined
+              ? { ...parent, issue: parent.issue }
+              : {
+                  ...parent,
+                  issue: "facts-unavailable",
+                  issueDetail: `${current.tag ?? "el"}:no-layout`,
+                };
         } else if (document.identity) {
           const ancestor = {
             document: document.identity,
@@ -198,8 +209,16 @@ export async function discoverVisualCandidates(
     }
     return (
       cache.get(id) ?? {
-        self: { ...parent, issue: "ancestry-incomplete" },
-        children: { ...parent, issue: "ancestry-incomplete" },
+        self: {
+          ...parent,
+          issue: "ancestry-incomplete",
+          issueDetail: parent.issueDetail ?? "ancestry-walk",
+        },
+        children: {
+          ...parent,
+          issue: "ancestry-incomplete",
+          issueDetail: parent.issueDetail ?? "ancestry-walk",
+        },
       }
     );
   }
@@ -257,7 +276,11 @@ export async function discoverVisualCandidates(
           frame.ownerBackendNodeId === undefined ||
           !parent.identity
         ) {
-          root = { ...root, issue: "ownership-unresolved" };
+          root = {
+            ...root,
+            issue: "ownership-unresolved",
+            issueDetail: "owner-frame-unresolvable",
+          };
         } else {
           const owner = parent.index.nodes.get(frame.ownerBackendNodeId);
           const ownerState = await nodeContext(parent, frame.ownerBackendNodeId);
@@ -275,7 +298,7 @@ export async function discoverVisualCandidates(
           };
         }
       } else if (frame.frameId !== facts.rootFrameId)
-        root = { ...root, issue: "ownership-unresolved" };
+        root = { ...root, issue: "ownership-unresolved", issueDetail: "non-root-frame" };
       if (!root.issue) {
         const projectionIssue = doc.identity ? visualProjectionIssue(doc.geometry) : undefined;
         if (projectionIssue)
@@ -335,7 +358,11 @@ export async function discoverVisualCandidates(
           frameId: document.frame.frameId,
           backendNodeId: node.backendNodeId,
           reason: region.reason,
-          ...(context.issueDetail ? { detail: context.issueDetail } : {}),
+          ...(context.issueDetail
+            ? { detail: context.issueDetail }
+            : region.detail
+              ? { detail: region.detail }
+              : {}),
         });
       } else if (region.status === "available" && document.identity) {
         const label = node.attrs["aria-label"]?.trim() || node.attrs.title?.trim();

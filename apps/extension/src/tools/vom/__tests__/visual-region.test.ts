@@ -137,7 +137,11 @@ describe("shared visual region rules", () => {
         visibility: "visible",
         context: unavailable,
       }),
-    ).toEqual({ status: "unavailable", reason: "geometry-unavailable" });
+    ).toMatchObject({
+      status: "unavailable",
+      reason: "geometry-unavailable",
+      detail: "client-box",
+    });
     expect(
       resolveVisualRegion({
         borderBox: { ...box, x: NaN },

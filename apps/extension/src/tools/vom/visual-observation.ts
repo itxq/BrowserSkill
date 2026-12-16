@@ -166,10 +166,20 @@ export function prepareVisualObservation(
       }); no screenshot refs for those regions.`,
     );
   }
-  if (incomplete)
+  if (incomplete) {
+    const details = [
+      ...new Set(
+        discovery.issues.map((issue) => ("detail" in issue ? issue.detail : undefined)).filter(
+          Boolean,
+        ),
+      ),
+    ].join(", ");
     notices.push(
-      `@warning visual discovery incomplete (${incomplete} issues); some Canvas regions could not be verified.`,
+      `@warning visual discovery incomplete (${incomplete} issues${
+        details ? `; detail: ${details}` : ""
+      }); some Canvas regions could not be verified.`,
     );
+  }
   return {
     render: prepareObservationRender(attachVisualEntries(scene, graph, candidates), options),
     candidates,
