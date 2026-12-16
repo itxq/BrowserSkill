@@ -90,14 +90,50 @@ describe("handleRawMouse", () => {
     expect(result).toMatchObject({ tab_id: 4, dispatched: 3 });
     const sent = f.dispatched().map((c) => ({
       type: c.params.type,
+      button: c.params.button,
       buttons: c.params.buttons,
       clickCount: c.params.clickCount,
     }));
     expect(sent).toEqual([
-      { type: "mousePressed", buttons: 1, clickCount: 1 },
-      { type: "mouseMoved", buttons: 1, clickCount: undefined },
-      { type: "mouseReleased", buttons: 0, clickCount: undefined },
+      { type: "mousePressed", button: "left", buttons: 1, clickCount: 1 },
+      { type: "mouseMoved", button: "left", buttons: 1, clickCount: undefined },
+      { type: "mouseReleased", button: "left", buttons: 0, clickCount: 1 },
     ]);
+  });
+
+  it("keeps a right-button gesture on the held button through moved/released", async () => {
+    const f = await fixture();
+    const result = await f.run({
+      actions: [
+        { kind: "pressed", x: 100, y: 200, button: "right" },
+        { kind: "moved", x: 150, y: 210 },
+        { kind: "released", x: 150, y: 210 },
+      ],
+    });
+    expect(result).toMatchObject({ dispatched: 3 });
+    const sent = f.dispatched().map((c) => ({
+      type: c.params.type,
+      button: c.params.button,
+      buttons: c.params.buttons,
+    }));
+    expect(sent).toEqual([
+      { type: "mousePressed", button: "right", buttons: 2 },
+      { type: "mouseMoved", button: "right", buttons: 2 },
+      { type: "mouseReleased", button: "right", buttons: 0 },
+    ]);
+  });
+
+  it("carries click_count into released for Firefox dblclick detection", async () => {
+    const f = await fixture();
+    const result = await f.run({
+      actions: [
+        { kind: "pressed", x: 100, y: 200, click_count: 2 },
+        { kind: "released", x: 100, y: 200, click_count: 2 },
+      ],
+    });
+    expect(result).toMatchObject({ dispatched: 2 });
+    const sent = f.dispatched().map((c) => c.params.clickCount);
+    expect(sent).toEqual([2, 2]);
   });
 
   it("releases the held button when the deadline hits mid-gesture", async () => {

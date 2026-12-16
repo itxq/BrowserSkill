@@ -119,13 +119,15 @@ export async function handleRawMouse(
                 data: { effect_state: dispatched > 0 ? "unknown" : "none", dispatched },
               };
             }
-            const button = action.button ?? "left";
+            const requested = action.button ?? "left";
+            // 按压中的 moved/released 跟随按住的键：released 必须释放 pressed 记下的那个键
+            const button = action.kind === "pressed" || !held ? requested : heldButton;
             // markSent 内含取消/超时检查，与 wheel/drag 时序对齐：首个事件派发前调用
             input.markSent();
             deps.onInputSent?.(tab.tabId);
             if (action.kind === "pressed") {
               held = true;
-              heldButton = button;
+              heldButton = requested;
             }
             if (action.kind === "released") held = false;
             await deps.cdp.send(tab.tabId, "Input.dispatchMouseEvent", {
@@ -140,7 +142,8 @@ export async function handleRawMouse(
               button,
               buttons: held ? MOUSE_BUTTONS[button] : 0,
               modifiers: modifiersBitfield(action.modifiers),
-              ...(action.kind === "pressed" ? { clickCount: action.click_count ?? 1 } : {}),
+              // Firefox shim 以 released 的 clickCount 判 dblclick，与 pressed 同注入
+              ...(action.kind !== "moved" ? { clickCount: action.click_count ?? 1 } : {}),
             });
             lastX = action.x;
             lastY = action.y;

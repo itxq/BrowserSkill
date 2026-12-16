@@ -1831,7 +1831,7 @@ export const methods = [
     "effect": "browser_mutation",
     "implicit_session": "always",
     "method": "tool.raw_mouse",
-    "opens_tabs": false,
+    "opens_tabs": true,
     "outcome": "effect_aware_input",
     "owner": "extension",
     "params": "RawMouseParams",
