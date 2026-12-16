@@ -88,39 +88,72 @@ export async function handleRawMouse(
         // 按压状态跨 moved 动作保持：pressed 置位、released 清零——
         // 从 kind 直推会让每个 moved 都带左键按位，空白页面读出拖拽态
         let held = false;
-        for (const [index, action] of params.actions.entries()) {
-          if (Date.now() >= deadline)
-            return {
-              code: "timeout",
-              message: `raw-mouse timed out after ${dispatched} actions`,
-              data: { effect_state: dispatched > 0 ? "unknown" : "none", dispatched },
-            };
-          const button = action.button ?? "left";
-          // markSent 内含取消/超时检查，与 wheel/drag 时序对齐：首个事件派发前调用
-          input.markSent();
-          deps.onInputSent?.(tab.tabId);
-          if (action.kind === "pressed") held = true;
-          if (action.kind === "released") held = false;
-          await deps.cdp.send(tab.tabId, "Input.dispatchMouseEvent", {
-            type:
-              action.kind === "pressed"
-                ? "mousePressed"
-                : action.kind === "released"
-                  ? "mouseReleased"
-                  : "mouseMoved",
-            x: action.x,
-            y: action.y,
-            button,
-            buttons: held ? MOUSE_BUTTONS[button] : 0,
-            modifiers: modifiersBitfield(action.modifiers),
-            ...(action.kind === "pressed" ? { clickCount: action.click_count ?? 1 } : {}),
+        let heldButton: keyof typeof MOUSE_BUTTONS = "left";
+        let lastX = 0;
+        let lastY = 0;
+        // 手势中途退出（超时/取消/异常）必须回收已按下的按键，
+        // 否则 renderer 停在按下态，后续 click/drag 会被当成继续拖拽
+        const releaseHeld = async (): Promise<void> => {
+          if (!held) return;
+          held = false;
+          try {
+            await deps.cdp.send(tab.tabId, "Input.dispatchMouseEvent", {
+              type: "mouseReleased",
+              x: lastX,
+              y: lastY,
+              button: heldButton,
+              buttons: 0,
+              clickCount: 1,
+            });
+          } catch {
+            // 回收是尽最大努力：失败不掩盖原错误
+          }
+        };
+        try {
+          for (const [index, action] of params.actions.entries()) {
+            if (Date.now() >= deadline) {
+              await releaseHeld();
+              return {
+                code: "timeout",
+                message: `raw-mouse timed out after ${dispatched} actions`,
+                data: { effect_state: dispatched > 0 ? "unknown" : "none", dispatched },
+              };
+            }
+            const button = action.button ?? "left";
+            // markSent 内含取消/超时检查，与 wheel/drag 时序对齐：首个事件派发前调用
+            input.markSent();
+            deps.onInputSent?.(tab.tabId);
+            if (action.kind === "pressed") {
+              held = true;
+              heldButton = button;
+            }
+            if (action.kind === "released") held = false;
+            await deps.cdp.send(tab.tabId, "Input.dispatchMouseEvent", {
+              type:
+                action.kind === "pressed"
+                  ? "mousePressed"
+                  : action.kind === "released"
+                    ? "mouseReleased"
+                    : "mouseMoved",
+              x: action.x,
+              y: action.y,
+              button,
+              buttons: held ? MOUSE_BUTTONS[button] : 0,
+              modifiers: modifiersBitfield(action.modifiers),
+              ...(action.kind === "pressed" ? { clickCount: action.click_count ?? 1 } : {}),
+            });
+            lastX = action.x;
+            lastY = action.y;
+            dispatched = index + 1;
+          }
+          return attachDialogs(deps.cdp, tab.tabId, cursor, {
+            tab_id: tab.tabId,
+            dispatched,
           });
-          dispatched = index + 1;
+        } catch (error) {
+          await releaseHeld();
+          throw error;
         }
-        return attachDialogs(deps.cdp, tab.tabId, cursor, {
-          tab_id: tab.tabId,
-          dispatched,
-        });
       },
     );
   } catch (error) {

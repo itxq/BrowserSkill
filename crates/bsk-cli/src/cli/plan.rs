@@ -224,7 +224,7 @@ fn prepare_step(session: &str, step: &Value) -> anyhow::Result<Step> {
         .with_context(|| {
             format!(
                 "unsupported action {action}; use click, fill, select, press, hover, scroll-to, \
-                 wheel, drag or wait-for-element, and navigate or evaluate on their own"
+                 wheel, drag, raw-mouse or wait-for-element, and navigate or evaluate on their own"
             )
         })?;
     let (method, mut params) = step::action_params(session, None, kind, Value::Object(fields))?;
@@ -478,6 +478,8 @@ fn is_strict(kind: step::Action, params: &Value) -> bool {
         || match kind {
             step::Action::Press | step::Action::Wheel => !targeted(params),
             step::Action::Drag => params.get("target").is_none(),
+            // raw-mouse 纯视口坐标，永远 untargeted：需 observation 且仅限首步
+            step::Action::RawMouse => true,
             _ => false,
         }
 }

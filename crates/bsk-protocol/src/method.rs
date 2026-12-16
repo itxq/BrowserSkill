@@ -732,7 +732,7 @@ impl Method {
                 owner: Extension, effect: BrowserMutation, action_metadata: Full, remote_allowed: true,
                 deadline: Standard, response_grace: false, cancel_at_deadline: true, outcome: EffectAwareInput,
                 wal: Always, dialog: Gated, queue: Serial, implicit_session: Always, auto_inject: Always, tab_transition: false,
-                background: Controlled, resume: Effect, opens_tabs: false, auto_borrow_write: true, cooperation: GuardedAction, dom_targeted: false, bootstrap: false,
+                background: Controlled, resume: Effect, opens_tabs: true, auto_borrow_write: true, cooperation: GuardedAction, dom_targeted: false, bootstrap: false,
                 debug_evidence: Action, audit_key: Some("raw-mouse"), recipe: Skip { reason: "raw-mouse" }
             ),
             Self::ToolWheel => method_spec!(

@@ -1,0 +1,142 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SessionManager } from "@/session-manager/manager";
+import type { RawMouseParams } from "@/transport/types";
+import { handleRawMouse } from "../raw_mouse";
+import { type CdpRunner, createStubCdpRunner } from "../shared";
+
+interface Call {
+  method: string;
+  params?: Record<string, unknown>;
+}
+
+async function fixture() {
+  const manager = new SessionManager({
+    agentWindow: {
+      create: async () => ({ windowId: 100, initialTabIds: [] }),
+      remove: async () => {},
+      ensureActiveTab: async () => 4,
+    },
+  });
+  const ctx = await manager.start("aa11");
+  ctx.refStore.set("e3", 1234, { tabId: 4 });
+  const abort = new AbortController();
+  const calls: Call[] = [];
+  const hooks = {
+    reply: (_call: Call): object | undefined => undefined,
+  };
+  const send = async <T>(
+    target: { tabId: number },
+    method: string,
+    params?: object,
+  ): Promise<T> => {
+    const call = { method, params: params as Call["params"] };
+    calls.push(call);
+    const override = hooks.reply(call);
+    if (override) return override as T;
+    const args = call.params ?? {};
+    if (method === "Runtime.evaluate" && args.expression === "document.visibilityState")
+      return { result: { value: "visible" } } as T;
+    const replies: Record<string, unknown> = {
+      "DOM.getDocument": { root: { nodeId: 1 } },
+      "DOM.querySelector": { nodeId: 2 },
+      "DOM.describeNode": { node: { backendNodeId: 1234 } },
+      "Input.dispatchMouseEvent": {},
+      "Runtime.evaluate": { result: { value: { width: 200, height: 100 } } },
+      "Page.getLayoutMetrics": {
+        cssLayoutViewport: { clientWidth: 1280, clientHeight: 720 },
+      },
+    };
+    if (!(method in replies)) throw new Error(`unexpected CDP call ${method}`);
+    return replies[method] as T;
+  };
+  const trackSessionTab = vi.fn();
+  const cdp: CdpRunner = createStubCdpRunner({
+    send: (tabId, method, params) => send({ tabId }, method, params),
+    trackSessionTab,
+  });
+  const tabsApi = {
+    get: vi.fn(async (id: number) => ({ id, windowId: 100, active: true }) as chrome.tabs.Tab),
+    query: vi.fn(async () => [{ id: 4, windowId: 100, active: true } as chrome.tabs.Tab]),
+  };
+  const dispatched = () =>
+    calls.filter((c) => c.method === "Input.dispatchMouseEvent") as Array<
+      Call & { params: Record<string, unknown> }
+    >;
+  const run = (params: Partial<RawMouseParams> = {}) =>
+    handleRawMouse(
+      manager,
+      {
+        session_id: "aa11",
+        actions: [{ kind: "pressed", x: 100, y: 200 }],
+        ...params,
+      } as RawMouseParams,
+      { cdp, tabsApi, signal: abort.signal },
+    );
+  return { ctx, calls, hooks, abort, dispatched, run };
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("handleRawMouse", () => {
+  it("keeps the pressed button across moved and clears on release", async () => {
+    const f = await fixture();
+    const result = await f.run({
+      actions: [
+        { kind: "pressed", x: 100, y: 200 },
+        { kind: "moved", x: 150, y: 210 },
+        { kind: "released", x: 150, y: 210 },
+      ],
+    });
+    expect(result).toMatchObject({ tab_id: 4, dispatched: 3 });
+    const sent = f.dispatched().map((c) => ({
+      type: c.params.type,
+      buttons: c.params.buttons,
+      clickCount: c.params.clickCount,
+    }));
+    expect(sent).toEqual([
+      { type: "mousePressed", buttons: 1, clickCount: 1 },
+      { type: "mouseMoved", buttons: 1, clickCount: undefined },
+      { type: "mouseReleased", buttons: 0, clickCount: undefined },
+    ]);
+  });
+
+  it("releases the held button when the deadline hits mid-gesture", async () => {
+    const f = await fixture();
+    f.hooks.reply = (call) => {
+      // moved 派发完成后拖过 deadline：released 之前命中检查
+      if (call.params?.type === "mouseMoved")
+        return new Promise((resolve) => setTimeout(resolve, 30)) as object;
+      return undefined;
+    };
+    const result = await f.run({
+      timeout_ms: 10,
+      actions: [
+        { kind: "pressed", x: 100, y: 200 },
+        { kind: "moved", x: 150, y: 210 },
+        { kind: "released", x: 150, y: 210 },
+      ],
+    });
+    expect(result).toMatchObject({ code: "timeout", data: { dispatched: 2 } });
+    const sent = f.dispatched();
+    expect(sent.at(-1)?.params).toMatchObject({ type: "mouseReleased", buttons: 0 });
+  });
+
+  it("releases the held button when a dispatch fails mid-gesture", async () => {
+    const f = await fixture();
+    f.hooks.reply = (call) => {
+      if (call.params?.type === "mouseMoved") throw new Error("injected failure");
+      return undefined;
+    };
+    const result = await f.run({
+      actions: [
+        { kind: "pressed", x: 100, y: 200 },
+        { kind: "moved", x: 150, y: 210 },
+        { kind: "released", x: 150, y: 210 },
+      ],
+    });
+    expect(result).toMatchObject({ code: "cdp_failed", data: { effect_state: "unknown" } });
+    const sent = f.dispatched();
+    expect(sent.at(-1)?.params).toMatchObject({ type: "mouseReleased", buttons: 0 });
+    expect(sent.filter((c) => c.params.type === "mouseMoved")).toHaveLength(1);
+  });
+});
