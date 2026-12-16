@@ -771,14 +771,16 @@ pub fn dispatch(
     output
         .with_resolved_session(resolved_session.as_deref())
         .with_incremental_diff(incremental_diff)
-        .finish(
-            reply,
-            exit,
-            args.output.is_compact() && args.max_tokens != Some(0),
+        .with_preview(
             matches!(format, Format::Human)
                 && args.output.is_compact()
                 && args.max_tokens.is_none()
                 && args.baseline.is_none(),
+        )
+        .finish(
+            reply,
+            exit,
+            args.output.is_compact() && args.max_tokens != Some(0),
         )
 }
 

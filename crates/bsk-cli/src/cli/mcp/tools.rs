@@ -169,11 +169,13 @@ fn base_definitions() -> Vec<Value> {
              {ref or selector, files, optional mode}; download {ref or selector, out, optional \
              overwrite}. Pass the latest context_id as context and protect decision facts with \
              expect. Set sync_after (optionally with until_visible) to get the synchronized state \
-             in the same call. Never repeat an action whose effect_state is unknown or that \
-             reported dialog_pending. For reading use bsk_inspect action=read or extract, not \
-             evaluate/sync retries on dynamic pages. On Firefox, interactions return \
-             input_fidelity (synthetic by default; pass params.trusted=true to require \
-             browser-level BiDi input in enhanced mode). evaluate {expression} executes \
+             in the same call, optionally saving that unfiltered reply to save_full and folding \
+             numbered fallback buttons around match_text. Never repeat an action whose \
+             effect_state is unknown or that reported dialog_pending. For reading use \
+             bsk_inspect action=read or extract, not evaluate/sync retries on dynamic pages. \
+             On Firefox, interactions return input_fidelity (synthetic by default; pass \
+             params.trusted=true to require browser-level BiDi input in enhanced mode). \
+             evaluate {expression} executes \
              JavaScript in the page and may change it (requires Firefox enhanced mode). Under \
              shared target control it needs context plus expect, observation, or \
              params.unverified=true.",
@@ -193,7 +195,10 @@ fn base_definitions() -> Vec<Value> {
              run and nothing is retried. stopped names that step and its effect_state; never \
              repeat a step whose effect_state is unknown. Leave out steps that depend on what an \
              earlier step reveals, and send an irreversible action such as submit or pay in its \
-             own call after reading the state, unless expect protects it.",
+             own call after reading the state, unless expect protects it. As `bsk plan` does, \
+             save_full writes the unfiltered combined result, baseline reuses an exact saved \
+             predecessor's VOM, and match_text with context_lines folds numbered fallback buttons \
+             outside the matching windows.",
             Hints {
                 destructive: true,
                 ..Hints::default()
@@ -2409,6 +2414,19 @@ struct InteractArgs {
     policy: Option<Policy>,
     /// Approximate token cap for the post-action sync observation (requires sync_after or until_visible).
     max_tokens: Option<u32>,
+    /// Save the unfiltered combined result atomically, without overwriting (requires sync_after or
+    /// until_visible), as `bsk step --save-full` does.
+    save_full: Option<PathBuf>,
+    /// Exact saved predecessor for an unchanged post-action sync (requires sync_after or
+    /// until_visible), as `bsk step --baseline` does. Read as JSON; must be a saved reply.
+    baseline: Option<PathBuf>,
+    /// Fold only plain numbered fallback buttons outside the literal-match windows of these
+    /// single-line strings (requires sync_after or until_visible), as `bsk step --match-text`
+    /// does. Use bsk_inspect view find for general text search.
+    match_text: Option<Vec<String>>,
+    /// Keep numbered fallback buttons within this many lines before and after each match, 0-200.
+    /// Default 12. Applies with match_text.
+    context_lines: Option<u32>,
 }
 
 enum Prepared {
@@ -2422,6 +2440,7 @@ enum Prepared {
         args: Box<step::StepArgs>,
         method: Method,
         params: Value,
+        output: Box<step::Output>,
     },
     Upload {
         ctx: ClientContext,
@@ -2468,10 +2487,17 @@ fn interact_prepare(args: InteractArgs, conn_scope: Option<&str>) -> Result<Prep
     )?;
     let stepped = args.sync_after.unwrap_or(false) || args.until_visible.is_some();
     if !stepped
-        && (args.policy.is_some() || args.wait_timeout_ms.is_some() || args.max_tokens.is_some())
+        && (args.policy.is_some()
+            || args.wait_timeout_ms.is_some()
+            || args.max_tokens.is_some()
+            || args.save_full.is_some()
+            || args.baseline.is_some()
+            || args.match_text.is_some()
+            || args.context_lines.is_some())
     {
         return Err(invalid(
-            "policy, wait_timeout_ms and max_tokens apply only with sync_after or until_visible",
+            "policy, wait_timeout_ms, max_tokens, save_full, baseline, match_text and context_lines \
+             apply only with sync_after or until_visible",
         ));
     }
     let validate_transfer_target =
@@ -2620,6 +2646,10 @@ fn interact_prepare(args: InteractArgs, conn_scope: Option<&str>) -> Result<Prep
         return Err(invalid("wait_timeout_ms must be 1..=25000"));
     }
     let policy = args.policy.unwrap_or(Policy::Auto);
+    let context_lines = args.context_lines.unwrap_or(12);
+    if context_lines > 200 {
+        return Err(invalid("context_lines must be 0..=200"));
+    }
     let step_args = step::StepArgs {
         session: args.session,
         scope: args.scope,
@@ -2630,18 +2660,20 @@ fn interact_prepare(args: InteractArgs, conn_scope: Option<&str>) -> Result<Prep
         until_visible: args.until_visible,
         wait_timeout_ms,
         max_tokens: args.max_tokens,
-        save_full: None,
-        baseline: None,
-        match_text: Vec::new(),
-        context_lines: 12,
+        save_full: args.save_full,
+        baseline: args.baseline,
+        match_text: args.match_text.unwrap_or_default(),
+        context_lines,
     };
     let (method, params) = step::prepare(&step_args).map_err(|err| invalid(format!("{err:#}")))?;
     Ok(if stepped {
+        let output = step_output(&step_args)?;
         Prepared::Step {
             ctx,
             args: Box::new(step_args),
             method,
             params,
+            output: Box::new(output),
         }
     } else {
         Prepared::Single {
@@ -2650,6 +2682,19 @@ fn interact_prepare(args: InteractArgs, conn_scope: Option<&str>) -> Result<Prep
             params,
         }
     })
+}
+
+/// The saving and folding `bsk step` applies to its synchronized reply, so MCP
+/// clients get the identical `--baseline`, `--save-full`, `--match-text` and
+/// `--context-lines` semantics; the caller has already validated these flags.
+fn step_output(args: &step::StepArgs) -> Result<step::Output, CliError> {
+    step::Output::prepare(
+        args.session.as_deref().unwrap_or_default(),
+        args.baseline.as_deref(),
+        args.save_full.as_deref(),
+        &args.match_text,
+        args.context_lines,
+    )
 }
 
 async fn interact(link: &Link, prepared: Prepared) -> Result<Reply, CliError> {
@@ -2672,16 +2717,19 @@ async fn interact(link: &Link, prepared: Prepared) -> Result<Reply, CliError> {
             args,
             method,
             params,
+            output,
         } => {
             // Only guarded actions receive caller evidence; readiness waits and post-sync stay clean.
             let aux_ctx = ctx.without_action_metadata();
+            let resolved_session = Arc::new(Mutex::new(None::<String>));
+            let resolved_clone = Arc::clone(&resolved_session);
             let (value, exit) = link
                 .blocking_envelope(move |rpc| {
                     step::run_with_meta(
                         &args,
                         method,
                         params,
-                        true,
+                        args.baseline.is_none(),
                         |method, params, timeout, want_meta| {
                             let rpc_ctx =
                                 if business_rpc::method_accepts_action_metadata_with_params(
@@ -2697,11 +2745,20 @@ async fn interact(link: &Link, prepared: Prepared) -> Result<Reply, CliError> {
                                 ..Default::default()
                             };
                             let (val, resp_meta) = rpc(rpc_ctx, method, params, meta, timeout)?;
+                            if let Some(scope) = &resp_meta.scope_meta
+                                && !scope.session_id.is_empty()
+                            {
+                                *resolved_clone.lock().unwrap() = Some(scope.session_id.clone());
+                            }
                             Ok((val, resp_meta.scope_meta))
                         },
                     )
                 })
                 .await?;
+            let resolved = resolved_session.lock().unwrap().take();
+            let (value, exit) = output
+                .with_resolved_session(resolved.as_deref())
+                .finish_value(value, exit);
             Ok(Reply {
                 is_error: exit != 0,
                 ..Reply::vom(value, "/post/observation/text")
@@ -3048,53 +3105,101 @@ struct PlanArgs {
     wait_timeout_ms: Option<u32>,
     /// Approximate token cap for the post-plan sync observation. Keep the same budget across syncs, steps, and plans to preserve cache reuse.
     max_tokens: Option<u32>,
+    /// Save the unfiltered combined result atomically without overwriting, as `bsk plan --save-full` does.
+    save_full: Option<PathBuf>,
+    /// Exact saved predecessor for an unchanged post-plan sync, as `bsk plan --baseline` does.
+    /// Read as JSON; must be a saved reply.
+    baseline: Option<PathBuf>,
+    /// Fold only plain numbered fallback buttons outside these literal-match windows, as
+    /// `bsk plan --match-text` does. Each is a nonempty single-line string. Use
+    /// bsk_inspect view find for general text search.
+    match_text: Option<Vec<String>>,
+    /// Keep numbered fallback buttons within this many lines before and after each match,
+    /// 0-200. Default 12. Applies with match_text.
+    context_lines: Option<u32>,
 }
 
 /// Validate a plan completely before connecting to the daemon.
 fn plan_prepare(
     args: PlanArgs,
     conn_scope: Option<&str>,
-) -> Result<(plan::Plan, ClientContext), CliError> {
+) -> Result<(PreparedPlan, ClientContext), CliError> {
     let wait_timeout_ms = args.wait_timeout_ms.unwrap_or(5000);
     if !(1..=25_000).contains(&wait_timeout_ms) {
         return Err(invalid("wait_timeout_ms must be 1..=25000"));
     }
-    step::check_follow_args(args.until_visible.as_deref(), &[])
+    let match_text = args.match_text.unwrap_or_default();
+    let context_lines = args.context_lines.unwrap_or(12);
+    if context_lines > 200 {
+        return Err(invalid("context_lines must be 0..=200"));
+    }
+    // Same preflight as `bsk plan`: a bad --match-text, --baseline or --save-full fails
+    // before the daemon is contacted, and a saved baseline also disables cache hydration.
+    step::check_follow_args(args.until_visible.as_deref(), &match_text)
         .map_err(|err| invalid(format!("{err:#}")))?;
+    let session = args.session.unwrap_or_default();
     let ctx = build_ctx(conn_scope, args.scope.as_deref(), None, None, None, None)?
         .without_action_metadata();
     let steps = Value::Array(args.steps.into_iter().map(Value::Object).collect());
-    let mut prepared = plan::Plan::prepare(
-        args.session.unwrap_or_default(),
-        &steps,
-        args.context,
-        args.observation,
-    )
-    .map_err(|err| invalid(format!("{err:#}")))?;
+    let mut prepared = plan::Plan::prepare(session.clone(), &steps, args.context, args.observation)
+        .map_err(|err| invalid(format!("{err:#}")))?;
+    // Same order as `bsk plan`: the steps are validated first, then the output paths.
+    let output = step::Output::prepare(
+        &session,
+        args.baseline.as_deref(),
+        args.save_full.as_deref(),
+        &match_text,
+        context_lines,
+    )?;
     prepared.tab_id = args.tab_id;
     prepared.until_visible = args.until_visible;
     prepared.wait_timeout_ms = wait_timeout_ms;
     prepared.max_tokens = args.max_tokens;
-    Ok((prepared, ctx))
+    prepared.hydrate_cache = args.baseline.is_none();
+    Ok((
+        PreparedPlan {
+            plan: prepared,
+            output,
+        },
+        ctx,
+    ))
+}
+
+/// A validated plan plus the reply storage/folding `bsk plan` applies to its result.
+struct PreparedPlan {
+    plan: plan::Plan,
+    output: step::Output,
 }
 
 async fn run_plan(
     link: &Link,
-    prepared: plan::Plan,
+    prepared: PreparedPlan,
     ctx: ClientContext,
 ) -> Result<Reply, CliError> {
+    let PreparedPlan { plan, output } = prepared;
+    let resolved_session = Arc::new(Mutex::new(None::<String>));
+    let resolved_clone = Arc::clone(&resolved_session);
     let (value, exit) = link
         .blocking_envelope(move |rpc| {
-            plan::run_with_meta(&prepared, |m, p, t, want_meta| {
+            plan::run_with_meta(&plan, |m, p, t, want_meta| {
                 let meta = crate::ipc_client::IpcRequestMeta {
                     return_scope_meta: want_meta,
                     ..Default::default()
                 };
                 let (val, resp_meta) = rpc(&ctx, m, p, meta, t)?;
+                if let Some(scope) = &resp_meta.scope_meta
+                    && !scope.session_id.is_empty()
+                {
+                    *resolved_clone.lock().unwrap() = Some(scope.session_id.clone());
+                }
                 Ok((val, resp_meta.scope_meta))
             })
         })
         .await?;
+    let resolved = resolved_session.lock().unwrap().take();
+    let (value, exit) = output
+        .with_resolved_session(resolved.as_deref())
+        .finish_value(value, exit);
     Ok(Reply {
         is_error: exit != 0,
         ..Reply::vom(value, "/post/observation/text")
@@ -5586,5 +5691,211 @@ pub(crate) mod tests {
                     "click_count":5}}))
             .contains("click_count must be 1 or 2")
         );
+    }
+
+    #[test]
+    fn step_output_flags_parse_and_validate_like_the_cli() {
+        let dir = tempfile::tempdir().unwrap();
+        let baseline = dir.path().join("baseline.json");
+        std::fs::write(&baseline, b"not json").unwrap();
+        let save_full = dir.path().join("full.json");
+
+        // Accepted for both the stepped interact and the plan, and forwarded to step args.
+        let stepped = interact_prepare(
+            args(json!({
+                "action": "click", "session": "s1", "params": {"ref": "@e3"},
+                "sync_after": true,
+                "match_text": ["known label"],
+                "context_lines": 4,
+                "save_full": save_full,
+            })),
+            None,
+        )
+        .unwrap();
+        let Prepared::Step { args, output, .. } = stepped else {
+            panic!("expected a step");
+        };
+        assert_eq!(args.match_text, ["known label"]);
+        assert_eq!(args.context_lines, 4);
+        assert_eq!(args.save_full.as_deref(), Some(save_full.as_path()));
+        assert!(args.baseline.is_none());
+
+        let (prepared, _) = plan_prepare(
+            parse::<PlanArgs>(&json!({
+                "session": "s1",
+                "steps": [{"action": "click", "ref": "@e3"}],
+                "match_text": ["known label"],
+                "context_lines": 4,
+                "save_full": save_full,
+            }))
+            .unwrap(),
+            None,
+        )
+        .unwrap();
+        assert!(prepared.plan.hydrate_cache);
+
+        // A saved baseline disables cache hydration, as `bsk plan --baseline` does.
+        let valid_baseline = dir.path().join("valid-baseline.json");
+        std::fs::write(
+            &valid_baseline,
+            serde_json::to_vec(&json!({"context_id":"c1","observation":{"text":"@vom 1"}}))
+                .unwrap(),
+        )
+        .unwrap();
+        let (with_baseline, _) = plan_prepare(
+            parse::<PlanArgs>(&json!({
+                "session": "s1",
+                "steps": [{"action": "click", "ref": "@e3"}],
+                "baseline": valid_baseline,
+            }))
+            .unwrap(),
+            None,
+        )
+        .unwrap();
+        assert!(!with_baseline.plan.hydrate_cache);
+
+        // Errors come from the shared CLI preflight, not a second implementation.
+        let plan_err = |value: Value| match plan_prepare(parse::<PlanArgs>(&value).unwrap(), None) {
+            Err(err) => err.to_string(),
+            Ok(_) => panic!("expected a validation error"),
+        };
+        assert!(
+            plan_err(
+                json!({"session":"s1","steps":[{"action":"click","ref":"@e3"}],
+                "save_full": dir.path().join("no-such-dir").join("full.json")})
+            )
+            .contains("output parent does not exist")
+        );
+        assert!(
+            plan_err(
+                json!({"session":"s1","steps":[{"action":"click","ref":"@e3"}],
+                "match_text": [" "] })
+            )
+            .contains("match text must be a nonempty single-line literal")
+        );
+        assert!(
+            plan_err(
+                json!({"session":"s1","steps":[{"action":"click","ref":"@e3"}],
+                "context_lines": 201})
+            )
+            .contains("context_lines must be 0..=200")
+        );
+        let bad_baseline = plan_prepare(
+            parse::<PlanArgs>(
+                &json!({"session":"s1","steps":[{"action":"click","ref":"@e3"}],
+                "baseline": baseline}),
+            )
+            .unwrap(),
+            None,
+        )
+        .err()
+        .expect("an unreadable baseline must fail before any daemon contact");
+        assert_eq!(bad_baseline.data().unwrap()["reason"], "local_file_error");
+        assert!(
+            bad_baseline.data().unwrap()["recovery"]
+                .as_str()
+                .unwrap()
+                .contains("--baseline")
+        );
+        assert!(!save_full.exists(), "preflight must not create the output");
+        let _ = output;
+    }
+
+    #[test]
+    fn step_output_saves_the_full_reply_then_folds_only_the_shown_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let baseline = dir.path().join("baseline.json");
+        let save_full = dir.path().join("full.json");
+        // A VOM page with numbered fallback buttons far from the matched row.
+        let mut text = String::from("@vom 1\nL1 page\n  RootWebArea \"Inventory\"\n");
+        for row in 0..30 {
+            text.push_str(&format!(
+                "    @e{} link \"Product {row}\"\n    StaticText \"Capacity 10\"\n    group\n",
+                row * 21
+            ));
+            for col in 0..20 {
+                text.push_str(&format!(
+                    "      @e{} button \"item {col}\"\n",
+                    row * 21 + col + 1
+                ));
+            }
+        }
+        // An unchanged reply carries no text; the baseline is its exact predecessor.
+        let mut baseline_value = json!({
+            "context_id": "c1", "tab_id": 42,
+            "observation": {"text": text, "truncated": false},
+        });
+        observation_view::attach(&mut baseline_value, "s1", None);
+        std::fs::write(&baseline, serde_json::to_vec(&baseline_value).unwrap()).unwrap();
+        let reply = json!({
+            "ok": true,
+            "action": {"result": {"tab_id": 42}},
+            "post": {
+                "context_id": "c2", "previous_context_id": "c1", "tab_id": 42,
+                "kind": "unchanged", "history_complete": true, "changes": [],
+            },
+        });
+        let args = parse::<InteractArgs>(&json!({
+            "action": "click", "session": "s1", "params": {"ref": "@e3"},
+            "sync_after": true,
+            "baseline": baseline, "save_full": save_full,
+            "match_text": ["Product 1\""], "context_lines": 2,
+        }))
+        .unwrap();
+        let Prepared::Step { args, output, .. } = interact_prepare(args, None).unwrap() else {
+            panic!("expected a step");
+        };
+        assert_eq!(args.context_lines, 2);
+        assert!(args.baseline.is_some());
+        let (shown, exit) = output.finish_value(reply, 0);
+        assert_eq!(exit, 0);
+        assert_eq!(shown["full_output_path"], json!(save_full));
+        let saved: Value = serde_json::from_slice(&std::fs::read(&save_full).unwrap()).unwrap();
+        assert!(
+            saved["post"]["observation"]["text"]
+                .as_str()
+                .unwrap()
+                .contains("item 19"),
+            "the saved reply keeps every line, before folding"
+        );
+        // The shown text is the folded one, with the same match window semantics as `bsk step`.
+        assert_eq!(shown["post"]["presentation"]["filtered"], true);
+        assert_eq!(
+            shown["post"]["presentation"]["match_text"],
+            json!(["Product 1\""])
+        );
+        assert_eq!(shown["post"]["presentation"]["context_lines"], 2);
+        let shown_text = shown["post"]["observation"]["text"].as_str().unwrap();
+        assert!(shown_text.len() < saved["post"]["observation"]["text"].as_str().unwrap().len());
+        assert!(shown_text.contains("numbered controls omitted"));
+        // A saved baseline is attached before saving, so the cached VOM is in the file.
+        assert_eq!(saved["post"]["observation_origin"]["kind"], "reused");
+        // The matched row and its refs survive folding.
+        assert!(shown_text.contains("Product 1\""));
+        assert_eq!(
+            shown["post"]["context_id"], saved["post"]["context_id"],
+            "folding never changes the live context"
+        );
+    }
+
+    #[test]
+    fn step_output_flags_are_rejected_without_a_sync() {
+        let error = |value: Value| match interact_prepare(args(value), None) {
+            Err(err) => err.to_string(),
+            Ok(_) => panic!("expected a validation error"),
+        };
+        for (key, flag) in [
+            ("save_full", json!("out.json")),
+            ("baseline", json!("base.json")),
+            ("match_text", json!(["label"])),
+            ("context_lines", json!(3)),
+        ] {
+            let mut value = json!({"action":"click","session":"s","params":{"ref":"@e3"}});
+            value[key] = flag;
+            assert!(
+                error(value).contains("sync_after or until_visible"),
+                "{key} must require a sync"
+            );
+        }
     }
 }
