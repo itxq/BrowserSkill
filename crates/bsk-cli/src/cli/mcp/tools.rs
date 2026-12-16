@@ -160,7 +160,9 @@ fn base_definitions() -> Vec<Value> {
             "Perform one input action on the task tab. Put the target and values in params using \
              protocol fields: click, hover, focus, blur, scroll_to {ref or selector}; fill \
              {ref or selector, value}; select {ref or selector, values}; press {key, optional ref \
-             or selector}; wheel {delta_x, delta_y}; drag {source, target or delta, mode}; upload \
+             or selector}; wheel {delta_x, delta_y}; drag {source, target or delta, mode}; \
+             raw_mouse {actions: ordered pressed/moved/released viewport-coordinate payloads, \
+             escape hatch for canvas surfaces with no ref}; upload \
              {ref or selector, files, optional mode}; download {ref or selector, out, optional \
              overwrite}. Pass the latest context_id as context and protect decision facts with \
              expect. Set sync_after (optionally with until_visible) to get the synchronized state \
@@ -2318,6 +2320,7 @@ enum InteractAction {
     Drag,
     ScrollTo,
     Wheel,
+    RawMouse,
     Focus,
     Blur,
     Evaluate,
@@ -2368,7 +2371,10 @@ struct InteractArgs {
     /// clear_before. select: values. press: key (Enter, a, Ctrl+A), modifiers, hold_ms. evaluate:
     /// expression, unverified (last resort; not with observation, expect or depends_on). wheel:
     /// delta_x, delta_y. drag: source and target ({ref} or {selector}) or delta ({x, y}), mode,
-    /// hold_ms. upload: files (array of paths), optional mode (input|drop; prefer the observed @eN
+    /// hold_ms. raw_mouse: actions (ordered array of {kind: pressed|moved|released, x, y, optional
+    /// button/modifiers/click_count}; raw viewport-coordinate escape hatch for canvas surfaces
+    /// with no ref — verify outcomes from screenshots or page state). upload: files (array of
+    /// paths), optional mode (input|drop; prefer the observed @eN
     /// ref of the visible upload button/trigger, or target input[type=file] directly via selector
     /// even when hidden). download: out path, optional overwrite. For in-page clicks and
     /// key presses, no_popup_tracking=true skips waiting for and claiming new tabs.
@@ -2484,6 +2490,7 @@ fn interact_prepare(args: InteractArgs, conn_scope: Option<&str>) -> Result<Prep
         InteractAction::Drag => step::Action::Drag,
         InteractAction::ScrollTo => step::Action::ScrollTo,
         InteractAction::Wheel => step::Action::Wheel,
+        InteractAction::RawMouse => step::Action::RawMouse,
         InteractAction::Upload => {
             if stepped {
                 return Err(invalid(

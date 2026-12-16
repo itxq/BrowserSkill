@@ -64,6 +64,14 @@ pub struct RawMouseParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Vec<super::ActionExpectation>", length(max = 16))]
     pub expect: Option<Vec<super::ActionExpectation>>,
+    /// Strict policy only: observed decision regions. Target policy requires exact
+    /// business facts in expect; regions cannot be translated to facts automatically.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(with = "Vec<String>", length(max = 16))]
+    pub depends_on: Option<Vec<String>>,
+    /// Request trusted browser-level input (Firefox enhanced mode; ignored on Chromium).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trusted: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -92,6 +100,8 @@ mod tests {
                 {"kind": "moved", "x": 3.0, "y": 4.0},
                 {"kind": "released", "x": 3.0, "y": 4.0},
             ],
+            "depends_on": ["@e1"],
+            "trusted": true,
         });
         let params: RawMouseParams = serde_json::from_value(wire.clone()).unwrap();
         assert_eq!(params.actions.len(), 3);

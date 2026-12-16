@@ -149,6 +149,14 @@
       "description": "Context actually returned by sync. Reusable for target-policy DOM actions;\nstrict policy consumes it after one action. Never fill it from cached state.",
       "type": "string"
     },
+    "depends_on": {
+      "description": "Strict policy only: observed decision regions. Target policy requires exact\nbusiness facts in expect; regions cannot be translated to facts automatically.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
     "expect": {
       "description": "Literal conditions checked before the first dispatch. Selectors search\nthe main document; use observed refs for iframe/shadow-root targets.",
       "items": {
@@ -176,6 +184,13 @@
       "minimum": 1,
       "type": [
         "integer",
+        "null"
+      ]
+    },
+    "trusted": {
+      "description": "Request trusted browser-level input (Firefox enhanced mode; ignored on Chromium).",
+      "type": [
+        "boolean",
         "null"
       ]
     }

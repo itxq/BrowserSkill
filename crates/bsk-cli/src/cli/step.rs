@@ -25,6 +25,7 @@ pub enum Action {
     Drag,
     ScrollTo,
     Wheel,
+    RawMouse,
     Navigate,
 }
 
@@ -177,6 +178,9 @@ fn action_shape_hint(action: Action) -> &'static str {
         }
         Action::ScrollTo => r#"scroll-to expects {"ref":"eN"} or {"selector":"..."}"#,
         Action::Wheel => r#"wheel expects {"delta_y":600,"ref":"eN"} (ref optional)"#,
+        Action::RawMouse => {
+            r#"raw-mouse expects {"actions":[{"kind":"press","x":100,"y":200},...] } — complete press/move/release gestures in order"#
+        }
         Action::Navigate => r#"navigate expects {"url":"https://..."}"#,
     }
 }
@@ -250,13 +254,18 @@ pub(crate) fn action_params(
             Method::ToolWheel,
             typed::<WheelParams>(&v).with_context(|| action_shape_hint(action))?,
         ),
+        Action::RawMouse => (
+            Method::ToolRawMouse,
+            typed::<RawMouseParams>(&v).with_context(|| action_shape_hint(action))?,
+        ),
         Action::Navigate => (
             Method::ToolNavigate,
             typed::<NavigateParams>(&v).with_context(|| action_shape_hint(action))?,
         ),
     };
     match action {
-        Action::Navigate | Action::Click => {}
+        // navigate 与 raw_mouse（纯视口坐标）不走 ref/selector 目标校验
+        Action::Navigate | Action::Click | Action::RawMouse => {}
         Action::Drag => {
             target(&result.1["source"], true)?;
             ensure!(
@@ -1069,6 +1078,10 @@ mod tests {
             ),
             (Action::ScrollTo, r#"{"ref":"e1"}"#),
             (Action::Wheel, r#"{"delta_y":100,"delta_x":0}"#),
+            (
+                Action::RawMouse,
+                r#"{"actions":[{"kind":"pressed","x":10,"y":20},{"kind":"released","x":10,"y":20}]}"#,
+            ),
             (Action::Navigate, r#"{"url":"https://example.org/"}"#),
         ] {
             let mut a = args();

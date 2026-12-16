@@ -4779,6 +4779,13 @@ export interface RawMouseParams {
    */
   context_id?: string;
   /**
+   * Strict policy only: observed decision regions. Target policy requires exact
+   * business facts in expect; regions cannot be translated to facts automatically.
+   *
+   * @maxItems 16
+   */
+  depends_on?: string[];
+  /**
    * Literal conditions checked before the first dispatch. Selectors search
    * the main document; use observed refs for iframe/shadow-root targets.
    *
@@ -4792,6 +4799,10 @@ export interface RawMouseParams {
   session_id: string;
   tab_id?: number;
   timeout_ms?: number;
+  /**
+   * Request trusted browser-level input (Firefox enhanced mode; ignored on Chromium).
+   */
+  trusted?: boolean;
 }
 /**
  * This interface was referenced by `ProtocolTypes`'s JSON-Schema

@@ -1664,6 +1664,7 @@ export class ToolDispatcher {
       "tool.wheel",
       "tool.fill",
       "tool.press",
+      "tool.raw_mouse",
     ]);
     if (this.cdp?.withRequestContext && trustedMethods.has(req.method)) {
       const trusted = Boolean((req.params as { trusted?: boolean }).trusted);
@@ -1725,6 +1726,7 @@ export class ToolDispatcher {
       "tool.wheel",
       "tool.fill",
       "tool.press",
+      "tool.raw_mouse",
     ]);
     if (trustedMethods.has(req.method)) {
       const trusted = Boolean((req.params as { trusted?: boolean }).trusted);

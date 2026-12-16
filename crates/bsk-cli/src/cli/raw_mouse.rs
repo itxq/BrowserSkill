@@ -33,6 +33,9 @@ pub struct RawMouseArgs {
     pub tab_id: Option<i64>,
     #[arg(long, default_value = "30s", value_parser = parse_timeout_ms)]
     pub timeout: u32,
+    /// Dispatch trusted browser-level input (Firefox enhanced mode; ignored on Chromium).
+    #[arg(long)]
+    pub trusted: bool,
 }
 
 pub fn dispatch(
@@ -61,6 +64,8 @@ pub fn dispatch(
         observation_id: ctx.observation_id.clone(),
         context_id: None,
         expect: None,
+        depends_on: None,
+        trusted: args.trusted.then_some(true),
     };
     let reply: RawMouseResult = op_ctx.call(
         info.sock_path,
