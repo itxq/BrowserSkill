@@ -642,6 +642,10 @@ async fn missing_or_corrupt_safety_state_refuses_replay_before_contacting_the_da
 
 #[tokio::test]
 async fn an_unwritable_run_marker_refuses_input_and_closes_the_new_session() {
+    if unsafe { libc::geteuid() } == 0 {
+        eprintln!("skipping permission denial check for root");
+        return;
+    }
     use std::os::unix::fs::PermissionsExt;
     let home = Home::new();
     home.save();
