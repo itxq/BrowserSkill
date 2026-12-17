@@ -292,12 +292,14 @@ mod tests {
 
         // Root bypasses file permission bits, so the read-only-directory fault
         // injection below is a no-op in root containers (CI) — skip there.
-        let perm_probe = TempDir::new().unwrap().path().join("probe");
+        let probe_dir = TempDir::new().unwrap();
+        let perm_probe = probe_dir.path().join("probe");
         std::fs::write(&perm_probe, b"").unwrap();
         use std::os::unix::fs::MetadataExt;
         if std::fs::metadata(&perm_probe).unwrap().uid() == 0 {
             return;
         }
+        drop(probe_dir);
 
         let tmp = TempDir::new().unwrap();
         let home = tmp.path();
