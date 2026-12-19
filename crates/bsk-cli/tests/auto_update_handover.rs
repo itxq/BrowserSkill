@@ -214,25 +214,64 @@ impl Fixture {
     }
 
     fn start_daemon_idling_after(&self, port: u16, idle: &str) -> u32 {
-        let child = self
-            .command()
-            .env("BSK_AUTO_UPDATE", "on")
-            .env("BSK_DAEMONIZED", "1")
-            .args([
-                "daemon",
-                "start",
-                "--port",
-                &port.to_string(),
-                "--daemon-idle",
-                idle,
-            ])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
-        let pid = child.id();
-        *self.daemon.borrow_mut() = Some(child);
-        pid
+        // unused_port()'s bind-then-close leaves a window where a parallel
+        // test's ephemeral connection can claim the port before our daemon
+        // binds it (slow container, CNB smoke: "Address already in use").
+        // The daemon writes daemon.json only after its WS bind succeeds, so
+        // poll for that; on a bind failure re-pick a fresh port and retry.
+        let mut port = port;
+        for _ in 0..3 {
+            let child = self
+                .command()
+                .env("BSK_AUTO_UPDATE", "on")
+                .env("BSK_DAEMONIZED", "1")
+                .args([
+                    "daemon",
+                    "start",
+                    "--port",
+                    &port.to_string(),
+                    "--daemon-idle",
+                    idle,
+                ])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap();
+            let pid = child.id();
+            *self.daemon.borrow_mut() = Some(child);
+
+            let info = self.home.join("daemon.json");
+            let deadline = Instant::now() + Duration::from_secs(10);
+            let mut bind_failed = false;
+            while Instant::now() < deadline {
+                if info.exists() {
+                    return pid;
+                }
+                if Self::daemon_bind_failed(&self.home) {
+                    bind_failed = true;
+                    break;
+                }
+                thread::sleep(Duration::from_millis(50));
+            }
+            if !bind_failed && info.exists() {
+                return pid;
+            }
+            port = unused_port();
+        }
+        panic!("daemon failed to bind after retries; port kept being taken by parallel tests");
+    }
+
+    /// Did one of the daemon logs under `home` record a WS bind failure?
+    fn daemon_bind_failed(home: &Path) -> bool {
+        fs::read_dir(home)
+            .unwrap()
+            .flatten()
+            .filter(|entry| entry.file_name().to_string_lossy().contains("daemon.log"))
+            .any(|entry| {
+                fs::read_to_string(entry.path())
+                    .map(|log| log.contains("Address already in use"))
+                    .unwrap_or(false)
+            })
     }
 
     /// Start a daemon owned by this test, as a terminal or supervisor would.
