@@ -107,6 +107,45 @@ it("requires the dispatched native time as well as coordinates before attributin
   expect(read()).toMatchObject({ human: 1, editing: false });
 });
 
+it("attributes a delivery-delayed pointerdown to the Agent inside the armed forward window", () => {
+  document.body.innerHTML = '<input aria-label="City">';
+  const read = collector();
+  read();
+  const timestamp = Date.now();
+  const point = { x: 10, y: 20 };
+  const press = (time: number) => {
+    const event = new MouseEvent("pointerdown", {
+      bubbles: true,
+      clientX: point.x,
+      clientY: point.y,
+    });
+    Object.defineProperties(event, {
+      isTrusted: { value: true },
+      timeStamp: { value: time - performance.timeOrigin },
+    });
+    completeInput(document.querySelector("input")!, event);
+  };
+  // Slow machines dispatch a trusted pointerdown tens of milliseconds after
+  // the native command (activator farm: 34-40ms); the armed window must cover
+  // it or the whole click chain is misattributed as human activity.
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp + 40);
+  expect(read()).toMatchObject({ human: 0, editing: false });
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp + 300);
+  expect(read()).toMatchObject({ human: 1, editing: false });
+});
+
 it.each([
   "pointerdown",
 ] as const)("compares native %s in visual viewport coordinates after pinch zoom and pan", (type) => {
