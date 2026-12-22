@@ -87,9 +87,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 对齐上游 release 语义（windows-release.py）：含 '-' 的版本按 prerelease 挂、不占 latest
+          # Fork 语义：版本恒含 '-'（0.7.1-fork.n）→ prerelease 徽章保留测试版语义，
+          # 但显式占 latest——install.sh 默认从 /releases/latest 发现 version.json，
+          # ext release（上游挂法恒正式）不能让它抢占 latest 通道
           if [[ "$VERSION" == *-* ]]; then
-            EXTRA=(--prerelease --latest=false)
+            EXTRA=(--prerelease --latest=true)
           else
             EXTRA=(--latest=true)
           fi

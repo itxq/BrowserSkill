@@ -260,6 +260,9 @@ jobs:
           tag_name: ${{ needs.resolve.outputs.tag }}
           name: BrowserSkill Extension ${{ needs.resolve.outputs.version }}
           make_latest: false
+          # Fork: 版本恒含 '-' → ext release 挂 prerelease，避免抢占 /releases/latest
+          # （install.sh 的 latest 通道必须留给带 version.json 的 CLI release）
+          prerelease: ${{ contains(needs.resolve.outputs.version, '-') }}
           generate_release_notes: true
           files: dist/*.zip
 
