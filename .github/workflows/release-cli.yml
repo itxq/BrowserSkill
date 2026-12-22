@@ -27,7 +27,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REPOSITORY" != "Tencent/BrowserSkill" || "$GITHUB_REF" != refs/tags/cli-v* ]]; then
+          # Fork: 去 upstream 仓库硬编码，仅保留 cli-v* tag 前缀守卫
+          if [[ "$GITHUB_REF" != refs/tags/cli-v* ]]; then
             echo "Run this workflow on an existing cli-v<version> tag."
             exit 1
           fi

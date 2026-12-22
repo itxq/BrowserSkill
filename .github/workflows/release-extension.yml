@@ -465,6 +465,8 @@ jobs:
           jq '{itemId, state, warningInfo}' "$PUBLISH_RESPONSE"
 
   publish-edge-addons:
+    # Fork: 商店自动上传暂未启用（后台上传手动完成）；凭据就位后移除下一行恢复
+    if: false
     needs: [resolve, build-extension]
     runs-on: ubuntu-latest
     environment: edge-addons
@@ -642,6 +644,8 @@ jobs:
           jq '{status, message, errorCode, errors}' "$STATUS_RESPONSE"
 
   publish-amo:
+    # Fork: 商店自动上传暂未启用（后台上传手动完成）；凭据就位后移除下一行恢复
+    if: false
     needs: [resolve, build-firefox-extension]
     runs-on: ubuntu-latest
     environment: firefox-amo

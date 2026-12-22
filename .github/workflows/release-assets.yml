@@ -3,6 +3,7 @@ name: Release Assets
 # Fork: 上游 CLI 发版链的收尾由 Publish CLI 完成（等待腾讯内部 Windows 签名并验证
 # Mac 公证后挂 Release）——fork 无内部签名/公证服务，Publish CLI 已禁用。本 workflow
 # 接管收尾：直接用无签名产物挂 GH Release（Win SmartScreen / Mac Gatekeeper 提示属预期）。
+# 产物契约对齐上游 windows-release.py：4×tar.gz + 1×zip + version.json，集合强校验。
 on:
   workflow_run:
     workflows: [Release CLI]
@@ -28,20 +29,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v6
+
       - name: Resolve source run, tag and version
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
         run: |
           set -euo pipefail
-          TAG="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}" --jq '.head_branch')"
+          META="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")"
+          CONCL="$(printf '%s' "$META" | jq -r '.conclusion')"
+          TAG="$(printf '%s' "$META" | jq -r '.head_branch')"
+          # 两条路径（workflow_run / dispatch）统一校验源 run 结论，拒收残缺产物集
+          [ "$CONCL" = "success" ] || { echo "Source run conclusion is '${CONCL}', refuse partial artifacts" >&2; exit 1; }
           case "$TAG" in
             cli-v*) ;;
             *) echo "Source run was not triggered by a cli-v tag (head_branch=${TAG})" >&2; exit 1 ;;
           esac
           echo "TAG=${TAG}" >> "$GITHUB_ENV"
           echo "VERSION=${TAG#cli-v}" >> "$GITHUB_ENV"
-          echo "Resolved tag=${TAG}"
+          echo "Resolved tag=${TAG} (conclusion=${CONCL})"
 
       - name: Collect CLI build artifacts
         env:
@@ -59,15 +66,35 @@ jobs:
           mkdir -p winpkg
           cp "$EXE" winpkg/bsk.exe
           (cd winpkg && zip -q "../dist/bsk-v${VERSION}-x86_64-pc-windows-msvc.zip" bsk.exe)
+          # 集合强校验：build-cli matrix fail-fast:false 下部分 leg 失败会产残缺集，数不对即拒
+          TGZ="$(find dist -name 'bsk-v*.tar.gz' -type f | wc -l | tr -d ' ')"
+          ZIP="$(find dist -name '*.zip' -type f | wc -l | tr -d ' ')"
+          [ "$TGZ" = "4" ] || { echo "Expect 4 tar.gz artifacts, got ${TGZ}" >&2; exit 1; }
+          [ "$ZIP" = "1" ] || { echo "Expect 1 windows zip, got ${ZIP}" >&2; exit 1; }
           echo '== dist =='
           ls -la dist/
+
+      - name: Render version.json (install.sh default-path manifest)
+        run: |
+          # install.sh 默认路径从 releases/latest/download/version.json 拉清单，缺它装不上
+          node scripts/render-version-json.mjs \
+            --version "$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --server-url "$GITHUB_SERVER_URL" \
+            --branch main \
+            --dist dist --out dist/version.json
 
       - name: Publish CLI release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # 对齐上游 release 语义（windows-release.py）：含 '-' 的版本按 prerelease 挂、不占 latest
+          if [[ "$VERSION" == *-* ]]; then
+            EXTRA=(--prerelease --latest=false)
+          else
+            EXTRA=(--latest=true)
+          fi
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
-                 --title "bsk ${VERSION}" --generate-notes --latest=false
+                 --title "bsk ${VERSION}" --generate-notes "${EXTRA[@]}"
           gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
           echo "CLI release ${TAG} ready: $(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq '.url')"
