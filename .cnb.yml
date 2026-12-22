@@ -1,0 +1,39 @@
+# CNB 镜像流水线：GitHub 为唯一真源，本仓库（cnb.cool/xqitw/BrowserSkill）为纯镜像
+# + 国内 `bsk update` 源（Release 附件直连 + update-manifest 孤儿分支恒定 raw URL）。
+# 本文件由 GH 侧 main 统一维护，CNB 侧流水线跑时 force 镜像对齐 GH main。
+
+.mirror: &mirror
+  docker:
+    image: node:22-bookworm
+  env:
+    CNB_SLUG: xqitw/BrowserSkill
+    GH_REPO: itxq/BrowserSkill
+    GH_REPO_URL: https://github.com/itxq/BrowserSkill.git
+  stages:
+    - name: probe-github-connectivity
+      script: |
+        set -e
+        echo "== 探测 CNB runner → github =="
+        git ls-remote --heads "$GH_REPO_URL" | head -2
+        code=$(curl -s -o /dev/null -w "%{http_code}" "https://api.github.com/repos/$GH_REPO/releases?per_page=1")
+        echo "api.github.com: $code"
+        [ "$code" = "200" ] || { echo "github api 不可达，镜像中止" >&2; exit 1; }
+    - name: mirror-git
+      script: |
+        set -e
+        git clone --bare "$GH_REPO_URL" /tmp/gh.git
+        cd /tmp/gh.git
+        # force 镜像语义：CNB main/tags 强制对齐 GH（覆盖镜像侧任何历史偏差）
+        git push --force "https://${CNB_TOKEN_USER_NAME}:${CNB_TOKEN}@cnb.cool/${CNB_SLUG}.git" \
+          "refs/heads/main:refs/heads/main" "+refs/tags/*:refs/tags/*"
+        echo "git 镜像完成（main + tags）"
+    - name: mirror-releases-and-manifest
+      script: node scripts/mirror-cnb.mjs
+
+main:
+  push:
+    - name: mirror-from-github
+      <<: *mirror
+  "crontab: 23 */2 * * *":
+    - name: scheduled-mirror-from-github
+      <<: *mirror
