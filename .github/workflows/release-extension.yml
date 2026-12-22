@@ -265,6 +265,8 @@ jobs:
 
   publish-cws:
     needs: [resolve, build-extension]
+    # Fork: CWS 自动上传暂未启用（后台上传 zip 手动完成）；凭据就位后移除下一行恢复
+    if: false
     runs-on: ubuntu-latest
     environment: chrome-web-store
     permissions:
