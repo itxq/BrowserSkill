@@ -18,16 +18,9 @@
         code=$(curl -s -o /dev/null -w "%{http_code}" "https://api.github.com/repos/$GH_REPO/releases?per_page=1")
         echo "api.github.com: $code"
         [ "$code" = "200" ] || { echo "github api 不可达，镜像中止" >&2; exit 1; }
-    - name: mirror-git
-      script: |
-        set -e
-        git clone --bare "$GH_REPO_URL" /tmp/gh.git
-        cd /tmp/gh.git
-        # force 镜像语义：CNB main/tags 强制对齐 GH（覆盖镜像侧任何历史偏差）
-        git push --force "https://${CNB_TOKEN_USER_NAME}:${CNB_TOKEN}@cnb.cool/${CNB_SLUG}.git" \
-          "refs/heads/main:refs/heads/main" "+refs/tags/*:refs/tags/*"
-        echo "git 镜像完成（main + tags）"
-    - name: mirror-releases-and-manifest
+    # git + Release + update 清单镜像统一由 mirror-cnb.mjs 承担（git 走 PR 形态：
+    # mirror/main 工作分支 → PR → 自动合并，绕开 main 直推保护；树一致时幂等跳过）
+    - name: mirror-from-github
       script: node scripts/mirror-cnb.mjs
 
 main:
