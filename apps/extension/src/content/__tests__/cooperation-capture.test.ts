@@ -107,6 +107,127 @@ it("requires the dispatched native time as well as coordinates before attributin
   expect(read()).toMatchObject({ human: 1, editing: false });
 });
 
+it("attributes a delivery-delayed pointerdown to the Agent inside the armed forward window", () => {
+  document.body.innerHTML = '<input aria-label="City">';
+  const read = collector();
+  read();
+  const timestamp = Date.now();
+  const point = { x: 10, y: 20 };
+  const press = (time: number) => {
+    const event = new MouseEvent("pointerdown", {
+      bubbles: true,
+      clientX: point.x,
+      clientY: point.y,
+    });
+    Object.defineProperties(event, {
+      isTrusted: { value: true },
+      timeStamp: { value: time - performance.timeOrigin },
+    });
+    completeInput(document.querySelector("input")!, event);
+  };
+  // Slow machines dispatch a trusted pointerdown tens of milliseconds after
+  // the native command (activator farm: 34-40ms); the armed window must cover
+  // it or the whole click chain is misattributed as human activity.
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp + 40);
+  expect(read()).toMatchObject({ human: 0, editing: false });
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp + 300);
+  expect(read()).toMatchObject({ human: 1, editing: false });
+});
+
+it("attributes a dispatch-stamped pointerdown that precedes the arm handling within the queue budget", () => {
+  document.body.innerHTML = '<input aria-label="City">';
+  // Cold farm machine: the renderer arm handling sits ~17ms behind the wall
+  // sample (message-queue delay), while the native event is stamped from the
+  // dispatch-decision moment — the event lands left of the arm-anchored
+  // earliest by ~14.5ms and only the decision-moment projection recovers it.
+  const drift = 17;
+  const mono = 5_000;
+  const origin = performance.timeOrigin;
+  vi.spyOn(performance, "now").mockReturnValue(mono);
+  vi.spyOn(Date, "now").mockReturnValue(origin + mono - drift);
+  const read = collector();
+  read();
+  const timestamp = Date.now();
+  const point = { x: 10, y: 20 };
+  const press = (time: number) => {
+    const event = new MouseEvent("pointerdown", {
+      bubbles: true,
+      clientX: point.x,
+      clientY: point.y,
+    });
+    Object.defineProperties(event, {
+      isTrusted: { value: true },
+      timeStamp: { value: time - performance.timeOrigin },
+    });
+    completeInput(document.querySelector("input")!, event);
+  };
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp);
+  expect(read()).toMatchObject({ human: 0, editing: false });
+  // A genuine human event left of the projection anchor is still human.
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp - 20);
+  expect(read()).toMatchObject({ human: 1, editing: false });
+});
+
+it("ignores a stale decision-moment projection instead of widening the window with it", () => {
+  document.body.innerHTML = '<input aria-label="City">';
+  // A projection far outside the arm anchor (e.g. a wall-clock change after
+  // the document was created) must not drag earliest backwards: the arm
+  // anchor stays authoritative and a far-left event remains human activity.
+  const drift = 400;
+  const mono = 5_000;
+  const origin = performance.timeOrigin;
+  vi.spyOn(performance, "now").mockReturnValue(mono);
+  vi.spyOn(Date, "now").mockReturnValue(origin + mono - drift);
+  const read = collector();
+  read();
+  const timestamp = Date.now();
+  const point = { x: 10, y: 20 };
+  const press = (time: number) => {
+    const event = new MouseEvent("pointerdown", {
+      bubbles: true,
+      clientX: point.x,
+      clientY: point.y,
+    });
+    Object.defineProperties(event, {
+      isTrusted: { value: true },
+      timeStamp: { value: time - performance.timeOrigin },
+    });
+    completeInput(document.querySelector("input")!, event);
+  };
+  read(COOPERATION_ARM, "first", {
+    type: "pointerdown",
+    ...point,
+    timestamp,
+    deliveryWindowMs: 100,
+  });
+  press(timestamp);
+  expect(read()).toMatchObject({ human: 1, editing: false });
+});
+
 it.each([
   "pointerdown",
 ] as const)("compares native %s in visual viewport coordinates after pinch zoom and pan", (type) => {

@@ -198,8 +198,10 @@ impl UpdateManifest {
         }
         // fork 版本（pre-release，如 0.7.0-fork.1）与官方同基线版本互为覆盖关系
         // （官方构建不含 fork 补丁，升级即丢失）——同基线的官方候选一律拒绝；
-        // 跨基线候选（跟上游新版本）放行，由用户决定是否跟进。
+        // 跨基线候选（跟上游新版本）放行，由用户决定是否跟进。fork 自身的
+        // pre-release 候选（如 0.7.0-fork.2）不受此限，同基线 fork→fork 照常升级。
         if !current.pre.is_empty()
+            && self.version.pre.is_empty()
             && (self.version.major, self.version.minor, self.version.patch)
                 == (current.major, current.minor, current.patch)
         {
@@ -963,8 +965,11 @@ fn cached_update_hint(
     }
     let latest_same_baseline = Version::parse(cache.latest_version.trim_start_matches('v'))
         .map(|latest| {
-            (latest.major, latest.minor, latest.patch)
-                == (current.major, current.minor, current.patch)
+            // 仅官方构建（无 pre-release 后缀）的同基线候选压制提示；
+            // fork 自身的 pre-release 候选照常提示升级（见 update_candidate）。
+            latest.pre.is_empty()
+                && (latest.major, latest.minor, latest.patch)
+                    == (current.major, current.minor, current.patch)
         })
         .unwrap_or(false);
     if !current.pre.is_empty() && latest_same_baseline {
@@ -1515,6 +1520,34 @@ mod tests {
                 .update_candidate("0.7.0-fork.1", "linux-x64")
                 .unwrap()
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn update_candidate_upgrades_fork_builds_within_fork_line() {
+        let manifest = UpdateManifest::from_slice(
+            br#"{
+                "name": "bsk",
+                "version": "0.7.0-fork.2",
+                "tag": "cli-v0.7.0-fork.2",
+                "assets": {
+                    "linux-x64": {
+                        "url": "https://example.test/bsk.tar.gz",
+                        "sha256": "abc123"
+                    }
+                }
+            }"#,
+        )
+        .unwrap();
+        // fork 自身的 pre-release 候选（0.7.0-fork.2）对 fork.1 安装放行：
+        // 同基线拒绝守卫只针对官方构建，fork→fork 照常升级
+        let candidate = manifest
+            .update_candidate("0.7.0-fork.1", "linux-x64")
+            .unwrap();
+        assert!(candidate.is_some());
+        assert_eq!(
+            candidate.unwrap().latest,
+            Version::parse("0.7.0-fork.2").unwrap()
         );
     }
 

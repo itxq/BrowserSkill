@@ -15,9 +15,13 @@ export interface NativeInputTimestamp {
   /** Epoch seconds compensated for the browser's actual native conversion. */
   nativeTimestamp: number;
   /**
-   * Optional forward delivery window (ms) for backends (such as Firefox WebDriver BiDi)
-   * whose native input commands cannot carry a caller-supplied timestamp and instead
-   * stamp events upon arrival. Undefined on Chrome CDP (strict ±1.5ms clock match).
+   * Forward delivery window (ms) covering renderer dispatch queueing: a DOM
+   * event's `timeStamp` is taken when the renderer actually dispatches it, so
+   * on slow or busy machines a trusted event lands tens of milliseconds after
+   * the native command was sent. Firefox WebDriver BiDi needs a wide window
+   * because its native input commands cannot carry a caller-supplied timestamp
+   * at all; Chrome CDP carries one, so its window stays modest and the
+   * pre-dispatch side of the match remains exact.
    */
   deliveryWindowMs?: number;
   /** Synchronous fence immediately before the native command is sent. */
@@ -60,6 +64,12 @@ interface Calibration {
 const MAX_AGE_MS = 60_000;
 const CLOCK_CHANGE_PRECISION_MS = 0.25;
 const PROBE_PRECISION_MS = 0.25;
+// Renderer dispatch queueing delays a DOM event's timeStamp past the native
+// dispatch moment (measured 34-40ms on slow machines); without a forward
+// window every delayed match was misattributed to the user. Forward-only plus
+// the collector's ±2px coordinate check keeps a real user event inside it a
+// coincidence. (The ±1.5ms clock-precision bound itself stays untouched.)
+const FORWARD_DELIVERY_WINDOW_MS = 100;
 // Each sample enforces `after - before <= 0.5`, so its truncated `Date.now()` interval has width
 // `1 + 2 * PROBE_PRECISION_MS + (after - before) <= 2.0ms`. Any non-empty intersection (`earliest <= latest`)
 // is a subset of each sample's interval, keeping midpoint error `<= 1.0ms` (`< INPUT_CLOCK_PRECISION_MS = 1.5ms`).
@@ -202,6 +212,7 @@ export class NativeInputClock {
     return {
       timestamp: current.wall,
       nativeTimestamp: (current.wall - calibration.offset) / 1000,
+      deliveryWindowMs: FORWARD_DELIVERY_WINDOW_MS,
       assertValid: () => {
         if (this.calibration !== calibration || !sameClock(calibration.reference, reading())) {
           if (this.calibration === calibration) this.invalidate();

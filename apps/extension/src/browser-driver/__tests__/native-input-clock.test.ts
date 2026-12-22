@@ -37,6 +37,7 @@ describe("NativeInputClock", () => {
     expect(sample).toHaveBeenCalledTimes(1);
     const estimatedOffset = prepared.timestamp - prepared.nativeTimestamp * 1000;
     expect(Math.abs(estimatedOffset - 42)).toBeLessThanOrEqual(1);
+    expect(prepared.deliveryWindowMs).toBe(100);
     expect(() => prepared.assertValid()).not.toThrow();
   });
 

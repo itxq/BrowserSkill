@@ -37,6 +37,9 @@ const MAX_CHANGES = 64;
 // CDP's native clock conversion and the DOM clock round independently.
 // This bound is fixed; renderer/dispatch delays never extend input attribution.
 const INPUT_CLOCK_PRECISION_MS = 1.5;
+// Renderer message queueing delays the arm handling past the dispatch-decision
+// moment (measured 2-17ms on cold farm machines, decaying as they warm).
+const ARM_QUEUE_BUDGET_MS = 50;
 const MAX_TEXT = 500;
 /** `data-*` attributes the observation reads; changing one can change what the model sees. */
 const OBSERVED_DATA_ATTRIBUTES = new Set([
@@ -1499,14 +1502,26 @@ export function attachCooperationCapture() {
               // Native and renderer wall clocks are sampled in different processes.
               // Apply the same clock precision to the epoch projection: native wall-clock
               // conversion adds rounding beyond the DOM timestamp resolution. Use it
-              // only within this calibration's precision budget. A stale origin
-              // or delayed delivery must never create a second, distant window.
+              // only within this calibration's precision budget.
               const projected = expectation.timestamp - performance.timeOrigin;
               if (
                 projected >= nativeTime.earliest - INPUT_CLOCK_PRECISION_MS &&
                 projected <= nativeTime.latest + INPUT_CLOCK_PRECISION_MS
               )
                 originTime = projected;
+              // Chrome stamps the dispatched DOM event from the decision-moment
+              // timestamp, so on slow machines it can precede this arm handling
+              // by the whole renderer message-queue delay (measured 2-17ms on
+              // cold farm machines, decaying as they warm). Start the window at
+              // the projection when it sits within that budget before the arm
+              // anchor; a distant projection means a stale timeOrigin (e.g. a
+              // wall-clock change) and must never create a second, distant window.
+              const projectionEarliest = projected - 1 - INPUT_CLOCK_PRECISION_MS;
+              if (
+                projectionEarliest < nativeTime.earliest &&
+                projectionEarliest >= nativeTime.earliest - ARM_QUEUE_BUDGET_MS
+              )
+                nativeTime.earliest = projectionEarliest;
             }
           }
           if (!nativeTime) {
