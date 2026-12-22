@@ -19,8 +19,9 @@
         echo "== 探测 CNB runner → github（git 通道，零 API 依赖）=="
         git ls-remote --heads "$GH_REPO_URL" | head -2
         echo "github git 通道可达"
-    # git + Release + update 清单镜像统一由 mirror-cnb.mjs 承担（git 走 PR 形态：
-    # mirror/main 工作分支 → PR → 自动合并，绕开 main 直推保护；树一致时幂等跳过）
+    # git + Release + update 清单镜像统一由 mirror-cnb.mjs 承担（git 为 force
+    # 直推形态：main 已放开直推保护，镜像为纯只读，main 只由本流水线写入；
+    # 树一致时幂等跳过）
     - name: mirror-from-github
       script: node scripts/mirror-cnb.mjs
 

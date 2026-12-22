@@ -44,7 +44,7 @@ upload_asset() {
     -d "{\"asset_name\":\"${name}\",\"size\":${size},\"overwrite\":true,\"ttl\":0}")"
   upload_url="$(printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin)["upload_url"])')"
   verify_url="$(printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin)["verify_url"])')"
-  curl -sS -X PUT --upload-file "$file" -o /dev/null "$upload_url"
+  curl -sS --fail -X PUT --upload-file "$file" -o /dev/null "$upload_url"
   token="$(printf '%s' "$verify_url" | sed -E 's|.*/asset-upload-confirmation/([^/]+)/.*|\1|')"
   asset_path="$(python3 - "$verify_url" <<'PY'
 import sys, urllib.parse
@@ -52,7 +52,7 @@ base = sys.argv[1].split("?")[0]
 print(urllib.parse.unquote(base.split("/asset-upload-confirmation/", 1)[1].split("/", 1)[1]))
 PY
 )"
-  curl -sS "${AUTH[@]}" -X POST "${CNB_API}/${release_id}/asset-upload-confirmation/${token}/${asset_path}?ttl=0" -o /dev/null
+  curl -sS --fail "${AUTH[@]}" -X POST "${CNB_API}/${release_id}/asset-upload-confirmation/${token}/${asset_path}?ttl=0" -o /dev/null
 }
 
 push_manifest_branch() {
@@ -70,30 +70,33 @@ push_manifest_branch() {
 }
 
 sync_release() {
-  local tag="$1"
-  echo "=== syncing ${tag} ==="
-  local dir="$WORK/${tag//\//_}"
-  mkdir -p "$dir"
-  gh release download "$tag" --repo "$GH_REPO" -D "$dir" --clobber
+  # Sync every tag passed in — callers may hand a whole list (`--all`) and a
+  # single-tag slice would silently drop the rest.
+  for tag in "$@"; do
+    echo "=== syncing ${tag} ==="
+    local dir="$WORK/${tag//\//_}"
+    mkdir -p "$dir"
+    gh release download "$tag" --repo "$GH_REPO" -D "$dir" --clobber
 
-  local release_id
-  release_id="$(cnb_release_id "$tag")"
-  local manifest=""
-  for file in "$dir"/*; do
-    local name size
-    name="$(basename "$file")"
-    size="$(wc -c < "$file" | tr -d ' ')"
-    echo "-- asset ${name} (${size} bytes)"
-    upload_asset "$release_id" "$file" "$name" "$size"
-    [ "$name" = "version.json" ] && manifest="$file"
+    local release_id
+    release_id="$(cnb_release_id "$tag")"
+    local manifest=""
+    for file in "$dir"/*; do
+      local name size
+      name="$(basename "$file")"
+      size="$(wc -c < "$file" | tr -d ' ')"
+      echo "-- asset ${name} (${size} bytes)"
+      upload_asset "$release_id" "$file" "$name" "$size"
+      [ "$name" = "version.json" ] && manifest="$file"
+    done
+
+    # CLI release carries the update manifest; push it to the orphan branch so
+    # `bsk update` resolves https://cnb.cool/.../raw/update-manifest/version.json
+    if [ -n "$manifest" ]; then
+      push_manifest_branch "$tag" "$manifest"
+    fi
+    echo "=== ${tag} synced ==="
   done
-
-  # CLI release carries the update manifest; push it to the orphan branch so
-  # `bsk update` resolves https://cnb.cool/.../raw/update-manifest/version.json
-  if [ -n "$manifest" ]; then
-    push_manifest_branch "$tag" "$manifest"
-  fi
-  echo "=== ${tag} synced ==="
 }
 
 if [ "${1:-}" = "--all" ]; then
