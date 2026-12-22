@@ -63,8 +63,10 @@ jobs:
           - target: aarch64-apple-darwin
             os: macos-latest
             archive: tar.gz
+          # Fork: x86_64 走 Intel runner 本机构建——macos-latest(arm64) 交叉编译 x86_64
+          # 会在免费池回收窗口被系统性取消（连续 3 次 ~15min cancelled，实测）
           - target: x86_64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
             archive: tar.gz
           # Pin to ubuntu-24.04: ubuntu-latest (ubuntu-26.04) enables the
           # amd64v3 APT variant whose GCC 15 and musl-dev default to
