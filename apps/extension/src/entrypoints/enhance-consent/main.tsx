@@ -196,7 +196,7 @@ function EnhanceConsentPage() {
             fontSize: "12px",
           }}
         >
-          <strong>Affected BrowserSkill sessions ({payload.affected_sessions.length}):</strong>
+          <strong>Affected BrowserSkill CE sessions ({payload.affected_sessions.length}):</strong>
           <ul style={{ margin: "6px 0 0", paddingLeft: "16px" }}>
             {payload.affected_sessions.map((s) => (
               <li key={s.session_id}>

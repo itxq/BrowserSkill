@@ -26,7 +26,7 @@
   "popup": {
     "interactionCompatibilityWarning": "Connecté à un daemon plus ancien (protocole v{{cliProtocol}}). Mettez à jour le CLI et le daemon pour profiter pleinement des paramètres d'automatisation.",
     "brandCategory": "Automatisation du navigateur",
-    "brandName": "BrowserSkill",
+    "brandName": "BrowserSkill CE",
     "stateLabel": {
       "disconnected": "Déconnecté",
       "connecting": "Connexion…",

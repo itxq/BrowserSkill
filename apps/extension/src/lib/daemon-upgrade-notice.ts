@@ -42,7 +42,7 @@ export function attachDaemonUpgradeNotice(options: UpgradeNoticeOptions) {
     if (disposed) return;
     const issue = currentIssue();
     const text = issue ? "!" : options.isRecording() ? "REC" : "";
-    const title = issue ? copy("toolbarTitle") : "BrowserSkill";
+    const title = issue ? copy("toolbarTitle") : "BrowserSkill CE";
     const signature = JSON.stringify([text, title]);
     if (badge !== signature) {
       // Commit only after success so a transient API failure can recover.

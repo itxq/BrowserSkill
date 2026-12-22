@@ -38,12 +38,12 @@ function OnboardingPage() {
       }}
     >
       <h1 style={{ fontSize: "20px", fontWeight: 600, margin: "0 0 12px" }}>
-        BrowserSkill for Firefox — Site Access Setup
+        BrowserSkill CE for Firefox — Site Access Setup
       </h1>
       <p style={{ fontSize: "14px", lineHeight: 1.6, color: "#374151", margin: "0 0 16px" }}>
-        Firefox requires explicit permission before BrowserSkill can read and interact with pages
-        inside your Agent Window. BrowserSkill only injects scripts into tabs controlled by an
-        active BrowserSkill session — your other tabs remain untouched.
+        Firefox requires explicit permission before BrowserSkill CE can read and interact with pages
+        inside your Agent Window. BrowserSkill CE only injects scripts into tabs controlled by an
+        active BrowserSkill CE session — your other tabs remain untouched.
       </p>
       {granted ? (
         <div
@@ -55,7 +55,7 @@ function OnboardingPage() {
             fontSize: "14px",
           }}
         >
-          Site access is enabled. You can close this tab and use BrowserSkill with <code>bsk</code>.
+          Site access is enabled. You can close this tab and use BrowserSkill CE with <code>bsk</code>.
         </div>
       ) : (
         <div>

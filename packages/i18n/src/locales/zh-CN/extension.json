@@ -26,7 +26,7 @@
   "popup": {
     "interactionCompatibilityWarning": "已连接到旧版 Daemon（协议 v{{cliProtocol}}）。部分自动化设置需要更新 CLI 和 Daemon 才能完整生效。",
     "brandCategory": "Browser Automation",
-    "brandName": "BrowserSkill",
+    "brandName": "BrowserSkill CE",
     "stateLabel": {
       "disconnected": "未连接",
       "connecting": "连接中…",

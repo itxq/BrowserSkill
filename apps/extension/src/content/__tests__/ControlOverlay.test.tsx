@@ -40,7 +40,7 @@ describe("ControlOverlay fallback", () => {
     expect(container.textContent).not.toContain("Codex");
     expect(container.textContent).not.toContain("Search");
     rerender(<ControlOverlay {...props} sessionId="legacy" />);
-    expect(getByText("BrowserSkill")).toBeTruthy();
+    expect(getByText("BrowserSkill CE")).toBeTruthy();
     expect(getByText("legacy")).toBeTruthy();
   });
 

@@ -26,7 +26,7 @@
   "popup": {
     "interactionCompatibilityWarning": "Connected to an older daemon (protocol v{{cliProtocol}}). Update the CLI and daemon for full support of Automation settings.",
     "brandCategory": "Browser Automation",
-    "brandName": "BrowserSkill",
+    "brandName": "BrowserSkill CE",
     "stateLabel": {
       "disconnected": "Disconnected",
       "connecting": "Connecting…",
