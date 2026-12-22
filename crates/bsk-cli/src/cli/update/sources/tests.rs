@@ -100,6 +100,20 @@ fn client() -> reqwest::blocking::Client {
         .unwrap()
 }
 
+
+fn asset_filename(platform: &str) -> String {
+    let triple = match platform {
+        "darwin-arm64" => "aarch64-apple-darwin",
+        "darwin-x64" => "x86_64-apple-darwin",
+        "linux-arm64" => "aarch64-unknown-linux-musl",
+        "linux-x64" => "x86_64-unknown-linux-musl",
+        "windows-x64" => "x86_64-pc-windows-msvc",
+        other => unreachable!("unknown platform {other}"),
+    };
+    let suffix = if platform == "windows-x64" { "zip" } else { "tar.gz" };
+    format!("bsk-v99.0.0-{triple}.{suffix}")
+}
+
 fn manifest() -> serde_json::Value {
     let mut assets = serde_json::Map::new();
     for platform in [
@@ -112,7 +126,13 @@ fn manifest() -> serde_json::Value {
         assets.insert(
             platform.to_owned(),
             serde_json::json!({
-                "url": "https://example.test/original.tar.gz", "sha256": "a".repeat(64),
+                // Realistic GitHub release URL: the domestic rewrite takes the
+                // basename as the same-named asset on the CNB mirror release.
+                "url": format!(
+                    "https://github.com/itxq/BrowserSkill/releases/download/cli-v99.0.0/{filename}",
+                    filename = asset_filename(platform),
+                ),
+                "sha256": "a".repeat(64),
             }),
         );
     }
@@ -170,7 +190,7 @@ fn domestic_manifest_and_all_platform_archives_take_priority() {
             .unwrap();
         assert_eq!(
             candidate.asset.url,
-            server.url(&format!("/domestic/cli-v99.0.0/{filename}"))
+            server.url(&format!("/domestic/{filename}"))
         );
         assert_eq!(
             candidate.asset.fallback_url.unwrap(),
@@ -204,7 +224,7 @@ fn unavailable_or_unusable_domestic_manifests_fall_back_to_github() {
         // Metadata failure does not prevent trying a healthy domestic archive.
         assert_eq!(
             manifest.assets["darwin-arm64"].url,
-            server.url("/domestic/cli-v99.0.0/bsk-v99.0.0-aarch64-apple-darwin.tar.gz")
+            server.url("/domestic/bsk-v99.0.0-aarch64-apple-darwin.tar.gz")
         );
     }
 }
@@ -255,10 +275,11 @@ fn both_manifest_failures_include_sources_urls_and_http_causes() {
 fn explicit_manifest_override_keeps_its_asset_urls_and_does_not_use_public_sources() {
     let server = Server::new(vec![("/custom.json", 200, manifest_bytes())]);
     let manifest = fetch(&server, Some(&server.url("/custom.json"))).unwrap();
-    assert_eq!(
-        manifest.assets["darwin-arm64"].url,
-        "https://example.test/original.tar.gz"
+    let expected = format!(
+        "https://github.com/itxq/BrowserSkill/releases/download/cli-v99.0.0/{}",
+        asset_filename("darwin-arm64"),
     );
+    assert_eq!(manifest.assets["darwin-arm64"].url, expected);
     assert!(manifest.assets["darwin-arm64"].fallback_url.is_none());
     let error = fetch(&server, Some(&server.url("/missing.json")))
         .unwrap_err()
