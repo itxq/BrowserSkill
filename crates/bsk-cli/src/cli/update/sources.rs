@@ -9,9 +9,12 @@
 
 use super::*;
 
+// CNB 原生 latest/download 端点（实测 302 → asset.cnb.cool，latest 排除 prerelease）：
+// 恒定 URL 自动跟随最新正式 release，供给链零新增（version.json 即 Release 附件）
 pub const DEFAULT_MANIFEST_URL: &str =
-    "https://cnb.cool/xqitw/BrowserSkill/-/git/raw/update-manifest/version.json";
-const DOMESTIC_DOWNLOAD_BASE: &str = "https://cnb.cool/xqitw/BrowserSkill/-/releases/download";
+    "https://cnb.cool/xqitw/BrowserSkill/-/releases/latest/download/version.json";
+const DOMESTIC_DOWNLOAD_BASE: &str =
+    "https://cnb.cool/xqitw/BrowserSkill/-/releases/latest/download";
 const GITHUB_MANIFEST_URL: &str =
     "https://github.com/itxq/BrowserSkill/releases/latest/download/version.json";
 const GITHUB_RELEASE_BASE: &str = "https://github.com/itxq/BrowserSkill/releases/download";
@@ -79,23 +82,20 @@ impl Sources<'_> {
                 // release attachment (tag/version-pinned) and pin the GitHub
                 // fallback to this manifest's release — never combine
                 // latest-version bytes with another release's hash.
-                for (key, target, suffix) in [
-                    ("darwin-arm64", "aarch64-apple-darwin", "tar.gz"),
-                    ("darwin-x64", "x86_64-apple-darwin", "tar.gz"),
-                    ("linux-arm64", "aarch64-unknown-linux-musl", "tar.gz"),
-                    ("linux-x64", "x86_64-unknown-linux-musl", "tar.gz"),
-                    ("windows-x64", "x86_64-pc-windows-msvc", "zip"),
-                ] {
-                    if let Some(asset) = manifest.assets.get_mut(key) {
-                        asset.url = format!(
-                            "{}/{}/bsk-v{}-{target}.{suffix}",
-                            self.domestic_base, manifest.tag, manifest.version
-                        );
-                        asset.fallback_url = Some(format!(
-                            "{GITHUB_RELEASE_BASE}/{}/bsk-v{}-{target}.{suffix}",
-                            manifest.tag, manifest.version
-                        ));
-                    }
+                for asset in manifest.assets.values_mut() {
+                    // The CNB mirror carries the same-named assets as the GitHub
+                    // release; rewrite each URL to the domestic latest/download
+                    // endpoint (same basename — the manifest and its assets
+                    // always belong to the same release the URL was rendered
+                    // for, so the pinned checksum stays valid).
+                    let filename = asset.url.rsplit('/').next().unwrap_or("").to_owned();
+                    asset.url = format!("{}/{}", self.domestic_base, filename);
+                    // Pin the fallback to this manifest's release on GitHub;
+                    // never combine latest-version bytes with its hash.
+                    asset.fallback_url = Some(format!(
+                        "{GITHUB_RELEASE_BASE}/{}/{}",
+                        manifest.tag, filename
+                    ));
                 }
                 if let Some(candidate) = manifest.update_candidate(current_version, platform)? {
                     anyhow::ensure!(
