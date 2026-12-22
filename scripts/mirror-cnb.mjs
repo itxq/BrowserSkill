@@ -7,7 +7,8 @@
  * - GH_TOKEN：imports 密钥仓注入（api-key/env-github.yml）——GitHub API
  *   认证调用（限流 5000/h/账号，匿名共享 IP 配额不可控的问题就此消除），
  *   Release 清单按实际 assets 精确对齐（不靠命名规则推断）
- * - git 同步走 PR 形态（force push mirror/main → PR → merge，main 直推保护零接触）
+ * - git 同步直推：force push main（仓库已放开 force push；镜像为纯只读镜像，
+ *   main 只由本流水线写入，人工一律在 GitHub 侧操作）
  */
 
 import { execSync } from "node:child_process";
@@ -38,7 +39,11 @@ function sh(cmd, opts = {}) {
 async function cnb(method, path, body) {
   const res = await fetch(`${CNB_API_BASE}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${CNB_TOKEN}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${CNB_TOKEN}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 204) return {};
@@ -70,50 +75,16 @@ async function download(url) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-/** Git 镜像（PR 形态）：mirror/main 工作分支 → PR → 自动合并 */
-async function gitMirrorViaPR() {
+/** Git 镜像（直推形态）：force push main/tags 对齐 GH（仓库已放开 force push） */
+async function gitMirrorDirect() {
   const work = mkdtempSync(join(tmpdir(), "ghmirror-"));
   const ghGit = join(work, "gh.git");
   execSync(`git clone --bare "${GH_REPO_URL}" "${ghGit}"`, { stdio: "pipe" });
   execSync(
-    `git -C "${ghGit}" push --force "${CNB_PUSH_URL}" "refs/heads/main:refs/heads/mirror/main"`,
+    `git -C "${ghGit}" push --force "${CNB_PUSH_URL}" "refs/heads/main:refs/heads/main" "+refs/tags/*:refs/tags/*"`,
     { stdio: "pipe" },
   );
-  console.log("mirror/main force pushed");
-
-  // 树对比：内容一致则跳过（Git 树 sha 跨仓库可比）
-  const ghTree = sh(`git -C "${ghGit}" rev-parse main^{tree}`);
-  let cnbTree = null;
-  try {
-    const branch = await cnb("GET", `/git/branches/main`);
-    cnbTree = branch?.commit?.commit?.tree?.sha ?? branch?.commit?.tree?.sha ?? null;
-  } catch (err) {
-    console.log(`CNB main tree 查询失败（保守建 PR）: ${String(err).slice(0, 120)}`);
-  }
-  if (cnbTree && cnbTree === ghTree) {
-    console.log("CNB main 与 GH main 内容一致，无需同步");
-    return;
-  }
-
-  const pr = await cnb("POST", "/pulls", {
-    base: "main",
-    head: "mirror/main",
-    title: `mirror: sync from GitHub main (${ghTree.slice(0, 10)})`,
-    body: "自动镜像：对齐 GitHub main 的最新内容（robot PR，合并即完成同步）。",
-  });
-  const number = pr.number ?? pr.pull_request?.number;
-  console.log(`PR #${number} created`);
-
-  // fast_forward 依赖线性历史（镜像侧与 main 历史分叉），用 merge 合并
-  const mergeRes = await fetch(`${CNB_API_BASE}/pulls/${number}/merge`, {
-    method: "PUT",
-    headers: { Authorization: `Bearer ${CNB_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ merge_style: "merge" }),
-  });
-  const mergeText = await mergeRes.text();
-  if (!mergeRes.ok)
-    throw new Error(`merge PR #${number} → ${mergeRes.status}: ${mergeText.slice(0, 200)}`);
-  console.log(`PR #${number} merged`);
+  console.log("CNB main/tags force pushed (aligned with GH)");
 }
 
 /** Release 镜像：按 GH 实际 assets 精确对齐（按名+大小幂等） */
@@ -173,7 +144,7 @@ async function syncRelease(rel) {
 }
 
 const releases = (await gh("/releases?per_page=30")).filter((r) => !r.draft);
-await gitMirrorViaPR();
+await gitMirrorDirect();
 for (const rel of releases) {
   await syncRelease(rel);
 }
