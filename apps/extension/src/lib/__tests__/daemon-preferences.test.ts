@@ -204,7 +204,7 @@ describe("attachDaemonUpgradeNotice", () => {
     await f.setRecording(true);
     await f.update({ state: "connected", daemonUpgradeRequired: null });
     expect(f.action.setBadgeText).toHaveBeenLastCalledWith({ text: "REC" });
-    expect(f.action.setTitle).toHaveBeenLastCalledWith({ title: "BrowserSkill" });
+    expect(f.action.setTitle).toHaveBeenLastCalledWith({ title: "BrowserSkill CE" });
     expect(f.notifications.clear).toHaveBeenCalledWith("bsk-daemon-upgrade-required");
     await f.setRecording(false);
     expect(f.action.setBadgeText).toHaveBeenLastCalledWith({ text: "" });
