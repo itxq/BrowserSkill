@@ -35,16 +35,20 @@ jobs:
           git push cnb "HEAD:refs/heads/main"
           git push cnb --tags
 
-      - name: Sync release assets and update manifest
+      - name: Sync release assets (release events only)
+        if: github.event_name == 'release'
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            bash scripts/sync-cnb.sh "${{ github.event.release.tag_name }}"
-          elif [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "Tag push: release assets sync once the GitHub release is published."
-          else
-            # manual dispatch: full mirror of all published releases
-            bash scripts/sync-cnb.sh --all
-          fi
+        run: bash scripts/sync-cnb.sh "${{ github.event.release.tag_name }}"
+
+      - name: Full mirror (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/sync-cnb.sh --all
+
+      - name: Skip release sync (code push event)
+        if: github.event_name == 'push'
+        run: echo "Code/tags synced above; release assets sync on release publish events."
