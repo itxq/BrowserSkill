@@ -1,0 +1,50 @@
+name: Sync CNB
+
+# Fork: mirror GitHub (code/tags/releases) to cnb.cool/xqitw/BrowserSkill.
+# The CNB repo is a pure read mirror + the domestic `bsk update` source
+# (CNB release attachments + the update-manifest orphan branch).
+on:
+  push:
+    branches: [main]
+    tags: ["cli-v*", "ext-v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-cnb
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Push code and tags to CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          git remote add cnb "https://itxq:${CNB_TOKEN}@cnb.cool/xqitw/BrowserSkill.git"
+          git push cnb "HEAD:refs/heads/main"
+          git push cnb --tags
+
+      - name: Sync release assets and update manifest
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            bash scripts/sync-cnb.sh "${{ github.event.release.tag_name }}"
+          elif [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "Tag push: release assets sync once the GitHub release is published."
+          else
+            # manual dispatch: full mirror of all published releases
+            bash scripts/sync-cnb.sh --all
+          fi
