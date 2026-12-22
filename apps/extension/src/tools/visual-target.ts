@@ -367,7 +367,7 @@ export async function resolveVisualRegionNow(
       coordinates: { layoutUnitsPerCssPixel: 1, scrollCss: { x: 0, y: 0 } },
       pageScale: metrics.cssVisualViewport?.scale ?? metrics.visualViewport?.scale,
     });
-    if (issue) return stale(issue);
+    if (issue) return stale(issue.detail ? `${issue.reason}: ${issue.detail}` : issue.reason);
     const unit = projectVisualBox({ x: 0, y: 0, width: 1, height: 1 }, projections);
     if (!unit || !(unit.width > 0 && unit.height > 0)) return stale("visual mapping unavailable");
     mappings.push({

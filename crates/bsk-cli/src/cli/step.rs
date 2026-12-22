@@ -25,6 +25,7 @@ pub enum Action {
     Drag,
     ScrollTo,
     Wheel,
+    RawMouse,
     Navigate,
 }
 
@@ -177,6 +178,9 @@ fn action_shape_hint(action: Action) -> &'static str {
         }
         Action::ScrollTo => r#"scroll-to expects {"ref":"eN"} or {"selector":"..."}"#,
         Action::Wheel => r#"wheel expects {"delta_y":600,"ref":"eN"} (ref optional)"#,
+        Action::RawMouse => {
+            r#"raw-mouse expects {"actions":[{"kind":"press","x":100,"y":200},...] } — complete press/move/release gestures in order"#
+        }
         Action::Navigate => r#"navigate expects {"url":"https://..."}"#,
     }
 }
@@ -250,13 +254,18 @@ pub(crate) fn action_params(
             Method::ToolWheel,
             typed::<WheelParams>(&v).with_context(|| action_shape_hint(action))?,
         ),
+        Action::RawMouse => (
+            Method::ToolRawMouse,
+            typed::<RawMouseParams>(&v).with_context(|| action_shape_hint(action))?,
+        ),
         Action::Navigate => (
             Method::ToolNavigate,
             typed::<NavigateParams>(&v).with_context(|| action_shape_hint(action))?,
         ),
     };
     match action {
-        Action::Navigate | Action::Click => {}
+        // navigate 与 raw_mouse（纯视口坐标）不走 ref/selector 目标校验
+        Action::Navigate | Action::Click | Action::RawMouse => {}
         Action::Drag => {
             target(&result.1["source"], true)?;
             ensure!(
@@ -556,27 +565,28 @@ fn run_with_output(
 }
 
 /// Saving and folding shared by the commands that end in a synchronized reply.
-pub(crate) struct Output<'a> {
-    session: &'a str,
+pub(crate) struct Output {
+    session: String,
     baseline: Option<Value>,
     saved: Option<cooperate::saved_reply::SavedReply>,
-    save_full: Option<&'a Path>,
-    match_text: &'a [String],
+    save_full: Option<PathBuf>,
+    match_text: Vec<String>,
     context_lines: u32,
     incremental_diff: Option<cooperate::presentation::IncrementalDiff>,
+    preview: bool,
 }
 
-impl<'a> Output<'a> {
+impl Output {
     /// Preflight output before the action. A post-action I/O failure must retain its result.
     pub(crate) fn prepare(
-        session: &'a str,
+        session: &str,
         baseline: Option<&Path>,
-        save_full: Option<&'a Path>,
-        match_text: &'a [String],
+        save_full: Option<&Path>,
+        match_text: &[String],
         context_lines: u32,
     ) -> Result<Self, CliError> {
         Ok(Self {
-            session,
+            session: session.to_owned(),
             baseline: baseline
                 .map(observation_view::read)
                 .transpose()
@@ -595,18 +605,19 @@ impl<'a> Output<'a> {
                         "check --save-full: use a new path in a writable directory",
                     )
                 })?,
-            save_full,
-            match_text,
+            save_full: save_full.map(Path::to_owned),
+            match_text: match_text.to_vec(),
             context_lines,
             incremental_diff: None,
+            preview: false,
         })
     }
 
-    pub(crate) fn with_resolved_session(mut self, resolved: Option<&'a str>) -> Self {
+    pub(crate) fn with_resolved_session(mut self, resolved: Option<&str>) -> Self {
         if self.session.trim().is_empty()
             && let Some(sid) = resolved.filter(|s| !s.trim().is_empty())
         {
-            self.session = sid;
+            self.session = sid.to_owned();
         }
         self
     }
@@ -619,21 +630,16 @@ impl<'a> Output<'a> {
         self
     }
 
-    pub(crate) fn finish(
-        self,
-        mut reply: Value,
-        mut exit: u8,
-        compact: bool,
-        preview: bool,
-    ) -> Result<(), CliError> {
-        if business_rpc::cancel_requested() {
-            reply["ok"] = false.into();
-            reply["cancelled"] = true.into();
-            reply["phase"] = "cancelled".into();
-            exit = super::error::exit_code_for(bsk_protocol::ErrorCode::Cancelled);
-        }
+    pub(crate) fn with_preview(mut self, preview: bool) -> Self {
+        self.preview = preview;
+        self
+    }
+
+    /// Baseline attached, full reply saved, then display folded. The same order the
+    /// CLI prints in, so a saved file and the shown text always agree.
+    pub(crate) fn apply(&mut self, reply: &mut Value, mut exit: u8) -> u8 {
         if let Some(post) = reply.get_mut("post") {
-            observation_view::attach(post, self.session, self.baseline.as_ref());
+            observation_view::attach(post, &self.session, self.baseline.as_ref());
             if self.baseline.is_none() && post.get("observation").is_some() {
                 if post["kind"] == "unchanged" {
                     post["observation_origin"]["kind"] = "reused".into();
@@ -642,8 +648,8 @@ impl<'a> Output<'a> {
                 }
             }
         }
-        if let Some(saved) = self.saved {
-            match saved.finish(&reply) {
+        if let Some(saved) = self.saved.take() {
+            match saved.finish(reply) {
                 Ok(()) => {
                     reply["full_output_path"] = json!(self.save_full);
                     if let Some(post) = reply.get_mut("post") {
@@ -659,10 +665,14 @@ impl<'a> Output<'a> {
         }
         if let Some(post) = reply.get_mut("post") {
             if !self.match_text.is_empty() {
-                cooperate::presentation::filter(post, self.match_text, self.context_lines as usize);
-            } else if preview {
+                cooperate::presentation::filter(
+                    post,
+                    &self.match_text,
+                    self.context_lines as usize,
+                );
+            } else if self.preview {
                 let diffed = exit == 0
-                    && self.incremental_diff.is_some_and(|diff| {
+                    && self.incremental_diff.take().is_some_and(|diff| {
                         cooperate::presentation::apply_incremental_diff(post, diff)
                     });
                 if !diffed {
@@ -670,6 +680,11 @@ impl<'a> Output<'a> {
                 }
             }
         }
+        exit
+    }
+
+    pub(crate) fn finish(self, reply: Value, exit: u8, compact: bool) -> Result<(), CliError> {
+        let (reply, exit) = self.finish_value(reply, exit, true);
         let rendered = if compact {
             serde_json::to_string(&reply)
         } else {
@@ -681,6 +696,26 @@ impl<'a> Output<'a> {
         } else {
             Err(CliError::RenderedExit { exit_code: exit })
         }
+    }
+
+    /// The reply after [`Self::apply`]. `check_cli_cancel` only for the CLI
+    /// process path: its SIGINT flag is process-global and never reset, so a
+    /// long-lived MCP channel must not consult it (MCP cancellations go through
+    /// `CallControl` and are recorded on their own path).
+    pub(crate) fn finish_value(
+        mut self,
+        mut reply: Value,
+        mut exit: u8,
+        check_cli_cancel: bool,
+    ) -> (Value, u8) {
+        if check_cli_cancel && business_rpc::cancel_requested() {
+            reply["ok"] = false.into();
+            reply["cancelled"] = true.into();
+            reply["phase"] = "cancelled".into();
+            exit = super::error::exit_code_for(bsk_protocol::ErrorCode::Cancelled);
+        }
+        exit = self.apply(&mut reply, exit);
+        (reply, exit)
     }
 }
 
@@ -743,15 +778,13 @@ pub fn dispatch(
     output
         .with_resolved_session(resolved_session.as_deref())
         .with_incremental_diff(incremental_diff)
-        .finish(
-            reply,
-            exit,
-            compact,
+        .with_preview(
             matches!(format, Format::Human)
                 && compact
                 && args.max_tokens.is_none()
                 && args.baseline.is_none(),
         )
+        .finish(reply, exit, compact)
 }
 
 #[cfg(test)]
@@ -832,6 +865,22 @@ mod tests {
         assert_eq!(run(&a, false, true, false)["observation"]["text"], "@vom 1");
     }
 
+    #[test]
+    fn finish_value_cli_cancel_flag_scoped_to_cli_path_only() {
+        business_rpc::set_cancel_requested_for_test(true);
+        // MCP 长驻通道（check_cli_cancel=false）：进程级 SIGINT 旗标不得改写成功结果
+        let match_text: Vec<String> = Vec::new();
+        let output = Output::prepare("s", None, None, &match_text, 12).unwrap();
+        let (reply, exit) = output.finish_value(json!({"tab_id":42}), 0, false);
+        assert_eq!(exit, 0);
+        assert_eq!(reply["cancelled"], Value::Null);
+        // CLI 进程路径（true）：旗标置位时按取消记账
+        let output = Output::prepare("s", None, None, &match_text, 12).unwrap();
+        let (reply, exit) = output.finish_value(json!({"tab_id":42}), 0, true);
+        assert_ne!(exit, 0);
+        assert_eq!(reply["cancelled"], true);
+        business_rpc::set_cancel_requested_for_test(false);
+    }
     #[test]
     fn one_action_wait_and_sync_are_serial_and_pin_the_actual_tab() {
         let a = args();
@@ -1069,6 +1118,10 @@ mod tests {
             ),
             (Action::ScrollTo, r#"{"ref":"e1"}"#),
             (Action::Wheel, r#"{"delta_y":100,"delta_x":0}"#),
+            (
+                Action::RawMouse,
+                r#"{"actions":[{"kind":"pressed","x":10,"y":20},{"kind":"released","x":10,"y":20}]}"#,
+            ),
             (Action::Navigate, r#"{"url":"https://example.org/"}"#),
         ] {
             let mut a = args();

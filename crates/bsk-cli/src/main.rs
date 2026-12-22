@@ -119,6 +119,7 @@ fn dispatch(cli: Cli, format: Format) -> Result<(), CliError> {
         Command::Hover(args) => cli::interaction::dispatch_hover(args, &base_ctx, format),
         Command::Drag(args) => cli::drag::dispatch(args, &base_ctx, format),
         Command::Wheel(args) => cli::wheel::dispatch(args, &base_ctx, format),
+        Command::RawMouse(args) => cli::raw_mouse::dispatch(args, &base_ctx, format),
         Command::ScrollTo(args) => cli::scroll::dispatch(args, &base_ctx, format),
         Command::Focus(args) => cli::interaction::dispatch_focus(args, &base_ctx, format),
         Command::Blur(args) => cli::interaction::dispatch_blur(args, &base_ctx, format),

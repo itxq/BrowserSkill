@@ -137,7 +137,11 @@ describe("shared visual region rules", () => {
         visibility: "visible",
         context: unavailable,
       }),
-    ).toEqual({ status: "unavailable", reason: "geometry-unavailable" });
+    ).toMatchObject({
+      status: "unavailable",
+      reason: "geometry-unavailable",
+      detail: "client-box",
+    });
     expect(
       resolveVisualRegion({
         borderBox: { ...box, x: NaN },
@@ -220,16 +224,35 @@ describe("shared visual region rules", () => {
     ).toMatchObject({ status: "available", crop: { x: 5, y: 5, width: 60, height: 30 } });
   });
 
-  it("supports positioned overflow containers but refuses uncertain out-of-flow clipping", () => {
+  it("supports positioned overflow containers but defers uncertain out-of-flow clipping to the border box", () => {
     const overflow = { ...ancestor, styles: { ...styles, "overflow-x": "hidden" } };
     const staticParent = extendVisualContext(EMPTY_VISUAL_CONTEXT, overflow);
+    const uncertain = extendVisualContext(
+      staticParent,
+      { ...ancestor, styles: { ...styles, position: "absolute" } },
+      false,
+    );
+    // The containing-block ambiguity is recorded, not fatal…
+    expect(uncertain.issue).toBeUndefined();
+    expect(uncertain.conditionalIssue).toContain("position=absolute+clip");
+    // …and irrelevant while the border box stays inside the clip.
     expect(
-      extendVisualContext(
-        staticParent,
-        { ...ancestor, styles: { ...styles, position: "absolute" } },
-        false,
-      ).issue,
-    ).toBe("geometry-unsupported");
+      resolveVisualRegion({
+        borderBox: { x: 10, y: 10, width: 40, height: 10 },
+        frameVisibleBox: box,
+        visibility: "visible",
+        context: uncertain,
+      }),
+    ).toMatchObject({ status: "available", crop: { x: 5, y: 0, width: 60, height: 40 } });
+    // A border box poking outside the clip keeps the explicit refusal.
+    expect(
+      resolveVisualRegion({
+        borderBox: box,
+        frameVisibleBox: box,
+        visibility: "visible",
+        context: uncertain,
+      }),
+    ).toMatchObject({ status: "unavailable", reason: "geometry-unsupported" });
     const positionedParent = extendVisualContext(EMPTY_VISUAL_CONTEXT, {
       ...overflow,
       styles: { ...overflow.styles, position: "relative" },
@@ -240,14 +263,15 @@ describe("shared visual region rules", () => {
       false,
     );
     expect(child.issue).toBeUndefined();
+    expect(child.conditionalIssue).toBeUndefined();
     expect(child.clip).toEqual(positionedParent.clip);
-    expect(
-      extendVisualContext(
-        positionedParent,
-        { ...ancestor, styles: { ...styles, position: "fixed" } },
-        false,
-      ).issue,
-    ).toBe("geometry-unsupported");
+    const fixedChild = extendVisualContext(
+      positionedParent,
+      { ...ancestor, styles: { ...styles, position: "fixed" } },
+      false,
+    );
+    expect(fixedChild.issue).toBeUndefined();
+    expect(fixedChild.conditionalIssue).toContain("position=fixed+clip");
   });
 });
 

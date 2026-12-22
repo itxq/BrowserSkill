@@ -50,6 +50,8 @@ export type VisualDiscoveryIssue =
       readonly frameId: string;
       readonly backendNodeId?: number;
       readonly reason: VisualIssueReason;
+      /** First policy condition that produced `reason`, for diagnostics. */
+      readonly detail?: string;
     };
 
 export interface VisualDiscoveryResult {
@@ -141,9 +143,13 @@ export async function discoverVisualCandidates(
         !document.index.ancestryComplete?.get(node.backendNodeId) ||
         path.length >= document.index.nodes.size
       ) {
+        const rootCtx = roots.get(document.frame.frameId)!;
         const incomplete = {
-          ...roots.get(document.frame.frameId)!,
-          issue: roots.get(document.frame.frameId)!.issue ?? ("ancestry-incomplete" as const),
+          ...rootCtx,
+          issue: rootCtx.issue ?? ("ancestry-incomplete" as const),
+          ...(rootCtx.issue || rootCtx.issueDetail
+            ? {}
+            : { issueDetail: "ancestry-walk-incomplete" }),
         };
         cache.set(node.backendNodeId, { self: incomplete, children: incomplete });
         break;
@@ -171,11 +177,19 @@ export async function discoverVisualCandidates(
         if (!current.layout) {
           // An element without layout is not evidence that descendants are hidden
           // (e.g. a boxless ancestor). Keep the missing style evidence explicit.
-          self = children = { ...parent, issue: parent.issue ?? "facts-unavailable" };
+          self = children =
+            parent.issue !== undefined
+              ? { ...parent, issue: parent.issue }
+              : {
+                  ...parent,
+                  issue: "facts-unavailable",
+                  issueDetail: `${current.tag ?? "el"}:no-layout`,
+                };
         } else if (document.identity) {
           const ancestor = {
             document: document.identity,
             backendNodeId: current.backendNodeId,
+            tag: current.tag,
             styles: current.layout.styles,
             clientBox: clientBox(current, document),
           };
@@ -195,8 +209,16 @@ export async function discoverVisualCandidates(
     }
     return (
       cache.get(id) ?? {
-        self: { ...parent, issue: "ancestry-incomplete" },
-        children: { ...parent, issue: "ancestry-incomplete" },
+        self: {
+          ...parent,
+          issue: "ancestry-incomplete",
+          issueDetail: parent.issueDetail ?? "ancestry-walk",
+        },
+        children: {
+          ...parent,
+          issue: "ancestry-incomplete",
+          issueDetail: parent.issueDetail ?? "ancestry-walk",
+        },
       }
     );
   }
@@ -215,6 +237,7 @@ export async function discoverVisualCandidates(
         roots.set(current.frame.frameId, {
           ...EMPTY_VISUAL_CONTEXT,
           issue: "ownership-unresolved",
+          issueDetail: "ownership-cycle",
         });
         contexts.set(current.frame.frameId, new Map());
         break;
@@ -254,7 +277,11 @@ export async function discoverVisualCandidates(
           frame.ownerBackendNodeId === undefined ||
           !parent.identity
         ) {
-          root = { ...root, issue: "ownership-unresolved" };
+          root = {
+            ...root,
+            issue: "ownership-unresolved",
+            issueDetail: "owner-frame-unresolvable",
+          };
         } else {
           const owner = parent.index.nodes.get(frame.ownerBackendNodeId);
           const ownerState = await nodeContext(parent, frame.ownerBackendNodeId);
@@ -272,13 +299,17 @@ export async function discoverVisualCandidates(
           };
         }
       } else if (frame.frameId !== facts.rootFrameId)
-        root = { ...root, issue: "ownership-unresolved" };
-      root = {
-        ...root,
-        issue:
-          root.issue ??
-          (!doc.identity ? "identity-unverified" : visualProjectionIssue(doc.geometry)),
-      };
+        root = { ...root, issue: "ownership-unresolved", issueDetail: "non-root-frame" };
+      if (!root.issue) {
+        const projectionIssue = doc.identity ? visualProjectionIssue(doc.geometry) : undefined;
+        if (projectionIssue)
+          root = {
+            ...root,
+            issue: !doc.identity ? "identity-unverified" : projectionIssue.reason,
+            ...(projectionIssue.detail ? { issueDetail: projectionIssue.detail } : {}),
+          };
+        else if (!doc.identity) root = { ...root, issue: "identity-unverified" };
+      }
       if (doc.identity) {
         const parentPath = frame.parentFrameId ? framePaths.get(frame.parentFrameId) : undefined;
         if (!frame.parentFrameId && frame.frameId === facts.rootFrameId)
@@ -300,8 +331,20 @@ export async function discoverVisualCandidates(
         const pending = checkpoint();
         if (pending) await pending;
       }
-      if (node.tag !== "canvas" || document.index.excludedBackendNodeIds.has(node.backendNodeId))
+      if (node.tag !== "canvas") continue;
+      const excludedCause = document.index.exclusionCauses?.get(node.backendNodeId);
+      if (document.index.excludedBackendNodeIds.has(node.backendNodeId)) {
+        // 排除的 canvas 不再静默跳过：上报排除原因（隐藏文本候选/overlay 等）
+        issues.push({
+          tabId: document.frame.handle.tabId,
+          processKey: document.frame.processKey,
+          frameId: document.frame.frameId,
+          backendNodeId: node.backendNodeId,
+          reason: "facts-unavailable",
+          detail: `excluded:${excludedCause ?? "unknown"}`,
+        });
         continue;
+      }
       // No layout/zero size is positive evidence of no screenshot area for this node.
       if (!node.layout) continue;
       const bounds = node.layout.bounds;
@@ -328,6 +371,11 @@ export async function discoverVisualCandidates(
           frameId: document.frame.frameId,
           backendNodeId: node.backendNodeId,
           reason: region.reason,
+          ...(context.issueDetail
+            ? { detail: context.issueDetail }
+            : region.detail
+              ? { detail: region.detail }
+              : {}),
         });
       } else if (region.status === "available" && document.identity) {
         const label = node.attrs["aria-label"]?.trim() || node.attrs.title?.trim();
@@ -345,7 +393,8 @@ export async function discoverVisualCandidates(
   // AX-only/missing documents have no Canvas nodes to carry the missing evidence.
   const reportedFrames = new Set(issues.map((issue) => issue.frameId));
   for (const document of facts.documents) {
-    const reason = roots.get(document.frame.frameId)?.issue;
+    const rootCtx = roots.get(document.frame.frameId);
+    const reason = rootCtx?.issue;
     if (
       reason &&
       !reportedFrames.has(document.frame.frameId) &&
@@ -356,6 +405,7 @@ export async function discoverVisualCandidates(
         processKey: document.frame.processKey,
         frameId: document.frame.frameId,
         reason,
+        ...(rootCtx?.issueDetail ? { detail: rootCtx.issueDetail } : {}),
       });
   }
   const pending = checkpoint();

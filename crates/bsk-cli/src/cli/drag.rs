@@ -27,6 +27,14 @@ pub struct DragArgs {
     /// Optional positional destination ref or CSS selector (shortcut for `--to`).
     #[arg(value_name = "TARGET", conflicts_with_all = ["to", "dx", "dy"])]
     pub target_pos: Option<String>,
+    /// Single-use capture from a visual-ref screenshot of the source; anchors
+    /// the source at the captured canvas point. Requires --image-x/--image-y.
+    #[arg(long = "capture", requires_all = ["image_x", "image_y"])]
+    pub capture: Option<String>,
+    #[arg(long, requires = "capture", allow_negative_numbers = true)]
+    pub image_x: Option<f64>,
+    #[arg(long, requires = "capture", allow_negative_numbers = true)]
+    pub image_y: Option<f64>,
     /// Mouse gesture. Click-move-click releases before moving, then clicks the destination.
     #[arg(long, value_enum, default_value_t = CliDragMode::PressMoveRelease)]
     pub mode: CliDragMode,
@@ -103,7 +111,17 @@ pub fn dispatch(
             "click-move-click requires --to and --hold 0ms"
         )));
     }
+    if args.capture.is_some() && (args.from_offset_x != 0.0 || args.from_offset_y != 0.0) {
+        return Err(CliError::Local(anyhow::anyhow!(
+            "--capture anchors the source at the captured point; --from-offset-x/--from-offset-y do not apply"
+        )));
+    }
     let source = target(args.source, args.from_offset_x, args.from_offset_y)?;
+    if args.capture.is_some() && source.selector.is_some() {
+        return Err(CliError::Local(anyhow::anyhow!(
+            "--capture requires the source to be an observed ref, not a selector"
+        )));
+    }
     let destination = to
         .map(|s| {
             target(
@@ -148,6 +166,9 @@ pub fn dispatch(
         session_id: args.session.unwrap_or_default(),
         tab_id: args.tab_id,
         source,
+        capture_id: args.capture,
+        image_x: args.image_x,
+        image_y: args.image_y,
         mode: match args.mode {
             CliDragMode::PressMoveRelease => None,
             CliDragMode::ClickMoveClick => Some(DragMode::ClickMoveClick),
@@ -266,6 +287,74 @@ mod tests {
             ])
             .is_err()
         );
+    }
+    #[test]
+    fn parses_visual_capture_source_constraints() {
+        let Command::Drag(args) = Cli::try_parse_from([
+            "bsk",
+            "drag",
+            "@e3",
+            "--capture",
+            "abc",
+            "--image-x",
+            "12.5",
+            "--image-y",
+            "30",
+            "--dx",
+            "-40",
+            "--session",
+            "test",
+        ])
+        .unwrap()
+        .command
+        else {
+            panic!("drag")
+        };
+        assert_eq!(args.capture.as_deref(), Some("abc"));
+        assert_eq!(args.image_x, Some(12.5));
+        assert_eq!(args.image_y, Some(30.0));
+        // --capture alone is a clap-level error (requires image coordinates).
+        assert!(
+            Cli::try_parse_from([
+                "bsk",
+                "drag",
+                "@e3",
+                "--capture",
+                "abc",
+                "--session",
+                "test"
+            ])
+            .is_err()
+        );
+        // capture + selector source is rejected before starting a daemon.
+        let Command::Drag(args) = Cli::try_parse_from([
+            "bsk",
+            "drag",
+            "div.canvas",
+            "--capture",
+            "abc",
+            "--image-x",
+            "1",
+            "--image-y",
+            "2",
+            "--dx",
+            "3",
+            "--session",
+            "test",
+        ])
+        .unwrap()
+        .command
+        else {
+            panic!("drag")
+        };
+        assert!(matches!(
+            dispatch(
+                args,
+                &crate::cli::business_rpc::ClientContext::default(),
+                Format::Json
+            ),
+            Err(CliError::Local(_))
+        ));
     }
     #[test]
     fn invalid_drag_is_rejected_before_starting_daemon() {

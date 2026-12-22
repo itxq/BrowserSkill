@@ -73,6 +73,7 @@ import {
   handleSnapshot,
 } from "./observation";
 import { resumesBrowserControl, TOOL_POLICIES, toolPolicy } from "./policy";
+import { handleRawMouse } from "./raw_mouse";
 import { handleRead } from "./read";
 import {
   clearRecordingForSession,
@@ -1151,6 +1152,15 @@ export class ToolDispatcher {
         signal,
       );
     },
+    "tool.raw_mouse": async (params, { signal, onInputSent, cdp }) => {
+      if (!cdp) return { code: "unsupported", message: "raw-mouse requires CDP" };
+      return handleRawMouse(this.sessions, params, {
+        cdp,
+        tabsApi: chromeTabsApi,
+        signal,
+        onInputSent,
+      });
+    },
     "tool.wheel": async (params, { signal, cdp }) => {
       if (!cdp) return { code: "unsupported", message: "wheel requires CDP" };
       return this.withHoverReassert(
@@ -1654,6 +1664,7 @@ export class ToolDispatcher {
       "tool.wheel",
       "tool.fill",
       "tool.press",
+      "tool.raw_mouse",
     ]);
     if (this.cdp?.withRequestContext && trustedMethods.has(req.method)) {
       const trusted = Boolean((req.params as { trusted?: boolean }).trusted);
@@ -1715,6 +1726,7 @@ export class ToolDispatcher {
       "tool.wheel",
       "tool.fill",
       "tool.press",
+      "tool.raw_mouse",
     ]);
     if (trustedMethods.has(req.method)) {
       const trusted = Boolean((req.params as { trusted?: boolean }).trusted);

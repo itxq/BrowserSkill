@@ -139,6 +139,13 @@
         }
       ]
     },
+    "capture_id": {
+      "description": "Single-use capture returned by a visual-ref screenshot of `source`;\nanchors the source at the captured canvas point instead of the element\naction point. Requires image coordinates and forbids source offsets.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "context_id": {
       "description": "Context actually returned by sync. Reusable for target-policy DOM actions;\nstrict policy consumes it after one action. Never fill it from cached state.",
       "type": "string"
@@ -186,6 +193,20 @@
       "minimum": 0,
       "type": [
         "integer",
+        "null"
+      ]
+    },
+    "image_x": {
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "image_y": {
+      "format": "double",
+      "type": [
+        "number",
         "null"
       ]
     },

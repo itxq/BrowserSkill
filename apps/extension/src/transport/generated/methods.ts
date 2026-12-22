@@ -1817,6 +1817,38 @@ export const methods = [
   },
   {
     "action_metadata": "full",
+    "audit_key": "raw-mouse",
+    "auto_borrow_write": true,
+    "auto_inject_context": "always",
+    "background": "controlled",
+    "bootstrap_allowed": false,
+    "cancel_at_deadline": true,
+    "cooperation": "guarded_action",
+    "deadline": "standard",
+    "debug_evidence": "action",
+    "dialog_gate": "gated",
+    "dom_targeted": false,
+    "effect": "browser_mutation",
+    "implicit_session": "always",
+    "method": "tool.raw_mouse",
+    "opens_tabs": true,
+    "outcome": "effect_aware_input",
+    "owner": "extension",
+    "params": "RawMouseParams",
+    "queue_mode": "serial",
+    "recipe_step": {
+      "kind": "skip",
+      "reason": "raw-mouse"
+    },
+    "remote_allowed": true,
+    "response_grace": false,
+    "result": "RawMouseResult",
+    "resume_control": "effect",
+    "tab_transition": false,
+    "wal_tracking": "always"
+  },
+  {
+    "action_metadata": "full",
     "audit_key": "scroll",
     "auto_borrow_write": true,
     "auto_inject_context": "always",
@@ -3116,6 +3148,7 @@ export interface ToolMap {
   "tool.click": { params: Types.ClickParams; result: Types.ClickResult };
   "tool.hover": { params: Types.HoverParams; result: Types.HoverResult };
   "tool.drag": { params: Types.DragParams; result: Types.DragResult };
+  "tool.raw_mouse": { params: Types.RawMouseParams; result: Types.RawMouseResult };
   "tool.wheel": { params: Types.WheelParams; result: Types.WheelResult };
   "tool.scroll_to": { params: Types.ScrollToParams; result: Types.ScrollToResult };
   "tool.focus": { params: Types.FocusParams; result: Types.FocusResult };

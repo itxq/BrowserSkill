@@ -148,18 +148,34 @@ export function prepareVisualObservation(
   const unavailable = discovery.candidates.length - candidates.length;
   if (unavailable)
     notices.push(`@warning ${unavailable} Canvas regions have no verified screenshot path.`);
-  const unsupported = discovery.issues.filter(
+  const unsupportedIssues = discovery.issues.filter(
     (issue) => issue.reason === "geometry-unsupported",
-  ).length;
-  const incomplete = discovery.issues.length - unsupported;
-  if (unsupported)
+  );
+  const incompleteIssues = discovery.issues.filter(
+    (issue) => issue.reason !== "geometry-unsupported",
+  );
+  const familyDetails = (issues: typeof incompleteIssues): string =>
+    [
+      ...new Set(
+        issues.map((issue) => ("detail" in issue ? issue.detail : undefined)).filter(Boolean),
+      ),
+    ].join(", ");
+  if (unsupportedIssues.length) {
+    const details = familyDetails(unsupportedIssues);
     notices.push(
-      `@warning visual geometry unsupported (${unsupported} issues); no screenshot refs for those regions.`,
+      `@warning visual geometry unsupported (${unsupportedIssues.length} issues${
+        details ? `; detail: ${details}` : ""
+      }); no screenshot refs for those regions.`,
     );
-  if (incomplete)
+  }
+  if (incompleteIssues.length) {
+    const details = familyDetails(incompleteIssues);
     notices.push(
-      `@warning visual discovery incomplete (${incomplete} issues); some Canvas regions could not be verified.`,
+      `@warning visual discovery incomplete (${incompleteIssues.length} issues${
+        details ? `; detail: ${details}` : ""
+      }); some Canvas regions could not be verified.`,
     );
+  }
   return {
     render: prepareObservationRender(attachVisualEntries(scene, graph, candidates), options),
     candidates,

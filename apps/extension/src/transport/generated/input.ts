@@ -650,6 +650,7 @@ export type Method =
   | "tool.click"
   | "tool.hover"
   | "tool.drag"
+  | "tool.raw_mouse"
   | "tool.wheel"
   | "tool.scroll_to"
   | "tool.focus"
@@ -740,6 +741,11 @@ export type OperationAwaitResult =
       operation_id: string;
       state: "running";
     };
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseKind".
+ */
+export type RawMouseKind = "pressed" | "moved" | "released";
 /**
  * One recorded user action — discriminated union by `op`.
  *
@@ -1359,6 +1365,10 @@ export interface ProtocolTypes {
   PingResult: PingResult;
   PressParams: PressParams;
   PressResult: PressResult;
+  RawMouseAction: RawMouseAction;
+  RawMouseKind: RawMouseKind;
+  RawMouseParams: RawMouseParams;
+  RawMouseResult: RawMouseResult;
   ReadField: ReadField;
   ReadItem: ReadItem;
   ReadParams: ReadParams;
@@ -3068,6 +3078,12 @@ export interface DownloadResult {
 export interface DragParams {
   button?: MouseButton;
   /**
+   * Single-use capture returned by a visual-ref screenshot of `source`;
+   * anchors the source at the captured canvas point instead of the element
+   * action point. Requires image coordinates and forbids source offsets.
+   */
+  capture_id?: string;
+  /**
    * Context actually returned by sync. Reusable for target-policy DOM actions;
    * strict policy consumes it after one action. Never fill it from cached state.
    */
@@ -3095,6 +3111,8 @@ export interface DragParams {
    * Delay after pressing and before moving. Defaults to zero.
    */
   hold_ms?: number;
+  image_x?: number;
+  image_y?: number;
   /**
    * Defaults to press-move-release. Click-move-click requires target and zero hold.
    */
@@ -4721,6 +4739,85 @@ export interface PressResult {
   input_fidelity?: InputFidelity;
   key: string;
   modifiers?: KeyModifier[];
+  tab_id: number;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseAction".
+ */
+export interface RawMouseAction {
+  button?: MouseButton;
+  /**
+   * Consecutive press count within one gesture (double-click = 2).
+   */
+  click_count?: number;
+  kind: RawMouseKind;
+  modifiers?: KeyModifier[];
+  /**
+   * Viewport CSS coordinates. Not measured displacement.
+   */
+  x: number;
+  y: number;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseParams".
+ */
+export interface RawMouseParams {
+  /**
+   * Ordered `Input.dispatchMouseEvent` payloads, executed sequentially.
+   * Unordered/truncated sequences leave the page in a half-gesture state —
+   * callers must send complete press/move/release gestures.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  actions: RawMouseAction[];
+  /**
+   * Context actually returned by sync. Reusable for target-policy DOM actions;
+   * strict policy consumes it after one action. Never fill it from cached state.
+   */
+  context_id?: string;
+  /**
+   * Strict policy only: observed decision regions. Target policy requires exact
+   * business facts in expect; regions cannot be translated to facts automatically.
+   *
+   * @maxItems 16
+   */
+  depends_on?: string[];
+  /**
+   * Literal conditions checked before the first dispatch. Selectors search
+   * the main document; use observed refs for iframe/shadow-root targets.
+   *
+   * @maxItems 16
+   */
+  expect?: ActionExpectation[];
+  /**
+   * Sync's single-use baseline for untargeted input under target policy.
+   */
+  observation_id?: string;
+  session_id: string;
+  tab_id?: number;
+  timeout_ms?: number;
+  /**
+   * Request trusted browser-level input (Firefox enhanced mode; ignored on Chromium).
+   */
+  trusted?: boolean;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "RawMouseResult".
+ */
+export interface RawMouseResult {
+  dialogs?: JavaScriptDialogInfo[];
+  /**
+   * Number of actions actually dispatched before completion/failure.
+   */
+  dispatched: number;
+  /**
+   * Input delivery completed; application acceptance must be observed separately.
+   */
+  input_fidelity?: InputFidelity;
   tab_id: number;
 }
 /**

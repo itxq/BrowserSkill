@@ -50,7 +50,9 @@ Supplementary observe/screenshot calls do not replace that baseline. Captures ar
 expire after 2m, and are invalidated by another observe/snapshot/continuation or a newer
 screenshot of that ref, even when DOM refs are stable. With
 `capture_unavailable`, the image is view-only: observe and screenshot again before
-clicking. Counts 1/2, buttons and modifiers work; Canvas fill, IME, drag, hover
+clicking. Counts 1/2, buttons and modifiers work; canvas **drag** also accepts the
+same `--capture --image-x/--image-y` anchoring (press-move-release with a `--dx/--dy`
+delta). Canvas fill, IME, hover
 and HTML extraction do not. Repainting is allowed; changed identity/geometry/hit
 targets are rejected. Verify the result, using DOM refs for revealed controls;
 inspect `effect_state=unknown` before retrying with a new capture.

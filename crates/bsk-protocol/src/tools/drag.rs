@@ -34,6 +34,15 @@ pub struct DragParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tab_id: Option<i64>,
     pub source: DragTarget,
+    /// Single-use capture returned by a visual-ref screenshot of `source`;
+    /// anchors the source at the captured canvas point instead of the element
+    /// action point. Requires image coordinates and forbids source offsets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capture_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_x: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_y: Option<f64>,
     /// Defaults to press-move-release. Click-move-click requires target and zero hold.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<DragMode>,
@@ -116,5 +125,24 @@ mod tests {
         assert_eq!(serde_json::to_value(params).unwrap(), new);
         new["mode"] = "auto".into();
         assert!(serde_json::from_value::<DragParams>(new).is_err());
+    }
+
+    #[test]
+    fn capture_fields_round_trip_and_default_to_none() {
+        let base =
+            serde_json::json!({"session_id":"s", "source":{"ref":"e1"}, "delta":{"x":3.5,"y":4.5}});
+        let none = serde_json::from_value::<DragParams>(base.clone()).unwrap();
+        assert_eq!(none.capture_id, None);
+        assert_eq!(none.image_x, None);
+        assert_eq!(none.image_y, None);
+        let mut with_capture = base;
+        with_capture["capture_id"] = "abc".into();
+        with_capture["image_x"] = 12.5.into();
+        with_capture["image_y"] = 30.5.into();
+        let params = serde_json::from_value::<DragParams>(with_capture.clone()).unwrap();
+        assert_eq!(params.capture_id.as_deref(), Some("abc"));
+        assert_eq!(params.image_x, Some(12.5));
+        assert_eq!(params.image_y, Some(30.5));
+        assert_eq!(serde_json::to_value(params).unwrap(), with_capture);
     }
 }

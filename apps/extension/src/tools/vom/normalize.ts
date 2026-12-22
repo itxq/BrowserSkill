@@ -68,14 +68,23 @@ export function finalizeDocumentHiddenExclusions(
   if (!document.hiddenExclusionsPending) return;
   document.hiddenExclusionsPending = false;
   const excluded = new Set(document.index.excludedBackendNodeIds);
+  const causes = new Map<number, string>(document.index.exclusionCauses ?? []);
   applyHiddenTextExclusions(
     [...document.index.nodes.values()],
     document.index.nodes,
     excluded,
     layoutScale,
+    causes,
   );
-  if (excluded.size !== document.index.excludedBackendNodeIds.size) {
-    document.index = { ...document.index, excludedBackendNodeIds: excluded };
+  if (
+    excluded.size !== document.index.excludedBackendNodeIds.size ||
+    causes.size !== (document.index.exclusionCauses?.size ?? 0)
+  ) {
+    document.index = {
+      ...document.index,
+      excludedBackendNodeIds: excluded,
+      exclusionCauses: causes,
+    };
     document.nodes = document.nodes.filter((node) => !excluded.has(node.backendNodeId));
   }
 }
