@@ -125,9 +125,9 @@ jobs:
         if: matrix.archive == 'zip'
         shell: pwsh
         run: |
+          # Fork: 签名请求发往腾讯内部签名服务，fork 无此环节——仅准备目录与 exe
           New-Item -ItemType Directory -Path unsigned | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/bsk.exe" unsigned/bsk.exe
-          python scripts/windows-release.py request
 
       - name: Upload unsigned Windows artifact for internal signing
         if: matrix.archive == 'zip'
