@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * GH → CNB mirror core（CNB 流水线内执行，CNB_TOKEN 为本仓 rw 临时令牌）。
+ * GH → CNB mirror core（CNB 流水线内执行）。
  *
- * - git 镜像走 PR：force push `mirror/main` 工作分支（main 受直推保护）→
- *   建 PR → 自动合并。CNB main 与 GH main 的树 sha 一致时跳过（幂等）。
- * - Release 镜像：按附件名+大小幂等对齐。
- *
- * 环境变量：CNB_TOKEN / CNB_TOKEN_USER_NAME（流水线内置）、CNB_SLUG、GH_REPO、GH_REPO_URL。
+ * - CNB_TOKEN：流水线内置本仓 rw 临时令牌（CNB 侧全部写操作）
+ * - GH_TOKEN：imports 密钥仓注入（api-key/env-github.yml）——GitHub API
+ *   认证调用（限流 5000/h/账号，匿名共享 IP 配额不可控的问题就此消除），
+ *   Release 清单按实际 assets 精确对齐（不靠命名规则推断）
+ * - git 同步走 PR 形态（force push mirror/main → PR → merge，main 直推保护零接触）
  */
 
 import { execSync } from "node:child_process";
@@ -22,10 +22,17 @@ const CNB_TOKEN = process.env.CNB_TOKEN;
 const CNB_TOKEN_USER = process.env.CNB_TOKEN_USER_NAME || "itxq";
 const CNB_API_BASE = `https://api.cnb.cool/${CNB_SLUG}`;
 const CNB_PUSH_URL = `https://${CNB_TOKEN_USER}:${CNB_TOKEN}@cnb.cool/${CNB_SLUG}.git`;
+const GH_TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 
 if (!CNB_TOKEN) {
   console.error("CNB_TOKEN is required");
   process.exit(1);
+}
+
+function sh(cmd, opts = {}) {
+  return execSync(cmd, { stdio: "pipe", ...opts })
+    .toString()
+    .trim();
 }
 
 async function cnb(method, path, body) {
@@ -47,9 +54,12 @@ async function cnb(method, path, body) {
 }
 
 async function gh(path) {
-  const res = await fetch(`https://api.github.com/repos/${GH_REPO}${path}`, {
-    headers: { "User-Agent": "browserskill-cnb-mirror", Accept: "application/vnd.github+json" },
-  });
+  const headers = {
+    "User-Agent": "browserskill-cnb-mirror",
+    Accept: "application/vnd.github+json",
+  };
+  if (GH_TOKEN) headers.Authorization = `Bearer ${GH_TOKEN}`;
+  const res = await fetch(`https://api.github.com/repos/${GH_REPO}${path}`, { headers });
   if (!res.ok) throw new Error(`GH ${path} → ${res.status}`);
   return res.json();
 }
@@ -72,7 +82,7 @@ async function gitMirrorViaPR() {
   console.log("mirror/main force pushed");
 
   // 树对比：内容一致则跳过（Git 树 sha 跨仓库可比）
-  const ghTree = (await gh("/commits/main")).commit.tree.sha;
+  const ghTree = sh(`git -C "${ghGit}" rev-parse main^{tree}`);
   let cnbTree = null;
   try {
     const branch = await cnb("GET", `/git/branches/main`);
@@ -106,7 +116,7 @@ async function gitMirrorViaPR() {
   console.log(`PR #${number} merged`);
 }
 
-/** Release 镜像：附件按名+大小幂等对齐 */
+/** Release 镜像：按 GH 实际 assets 精确对齐（按名+大小幂等） */
 async function syncRelease(rel) {
   const tag = rel.tag_name;
   console.log(`=== ${tag} (prerelease=${rel.prerelease}) ===`);
@@ -132,6 +142,7 @@ async function syncRelease(rel) {
       console.log(`  asset ok: ${asset.name}`);
       continue;
     }
+    console.log(`  asset to sync: ${asset.name}`);
     const buf = await download(asset.browser_download_url);
     if (buf.length !== asset.size) {
       throw new Error(`downloaded ${asset.name} size ${buf.length} != ${asset.size}`);
