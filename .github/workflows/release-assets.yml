@@ -1,0 +1,73 @@
+name: Release Assets
+
+# Fork: 上游 CLI 发版链的收尾由 Publish CLI 完成（等待腾讯内部 Windows 签名并验证
+# Mac 公证后挂 Release）——fork 无内部签名/公证服务，Publish CLI 已禁用。本 workflow
+# 接管收尾：直接用无签名产物挂 GH Release（Win SmartScreen / Mac Gatekeeper 提示属预期）。
+on:
+  workflow_run:
+    workflows: [Release CLI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Release CLI run ID (run on a cli-v tag)
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: release-assets
+  cancel-in-progress: false
+
+jobs:
+  publish-cli-assets:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve source run, tag and version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+        run: |
+          set -euo pipefail
+          TAG="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}" --jq '.head_branch')"
+          case "$TAG" in
+            cli-v*) ;;
+            *) echo "Source run was not triggered by a cli-v tag (head_branch=${TAG})" >&2; exit 1 ;;
+          esac
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#cli-v}" >> "$GITHUB_ENV"
+          echo "Resolved tag=${TAG}"
+
+      - name: Collect CLI build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" -D artifacts
+          # Unix 四包（darwin ×2 / linux musl ×2）构建 job 已打好最终 tar.gz，直接收
+          find artifacts -name 'bsk-v*.tar.gz' -type f -exec cp {} dist/ \;
+          # Windows：unsigned exe（跳过签名请求文件）打包 zip
+          EXE="$(find artifacts -name 'bsk.exe' -type f | head -n 1)"
+          [ -n "$EXE" ] || { echo 'Windows exe artifact not found' >&2; exit 1; }
+          mkdir -p winpkg
+          cp "$EXE" winpkg/bsk.exe
+          (cd winpkg && zip -q "../dist/bsk-v${VERSION}-x86_64-pc-windows-msvc.zip" bsk.exe)
+          echo '== dist =='
+          ls -la dist/
+
+      - name: Publish CLI release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+                 --title "bsk ${VERSION}" --generate-notes --latest=false
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          echo "CLI release ${TAG} ready: $(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq '.url')"
