@@ -3,6 +3,29 @@
 BrowserSkill 的重要变更记录于此，格式参考 [Keep a Changelog](https://keepachangelog.com/)。
 CLI 和扩展可以分别发布，能否连接由协议兼容性决定。更新日志的中英文版本须在同一 PR 中同步更新。
 
+## [0.7.1-fork.3] - 2026-12-23
+
+基于上游 0.7.1 的 fork 发版。以下条目均为 fork 相对上游基线携带的变更；上方上游段落保持不变。
+
+### 新增
+
+- 新增 `bsk step --action raw-mouse`（协议 `RawMouseParams`，MCP `bsk_interact` 入口）：按视口坐标下发有序原生 `Input.dispatchMouseEvent` 手势（pressed/moved/released，至多 64 步），接通 `depends_on`/`trusted` 通道——作为 DOM 事件触达不到的 canvas 与复杂控件的逃生口，并回报输入保真度。
+- 新增 `bsk drag --capture <ref> --image-x N --image-y N`：以源元素视觉参照截图上的锚点作为拖拽起点（而非元素作用点），适配元素原点并非抓取点的 canvas 类目标。
+- 扩展 MCP 工具面：`bsk_interact` click 与 `bsk click` 一致地转发 capture 坐标锚定；`bsk_plan` 与 `bsk_interact` 经 `sync_after` 透出 step 缓存旗标；`bsk_inspect view` 对齐 `bsk view` 的 `--find` 检索与 `--context-lines` 窗口；另补三项参数面能力（`--full`、无上限预算、save-full 透传）。
+- 新增 fork 升级守卫：与已装 fork 构建（如 `0.7.1-fork.2`）同数字基线的官方（非 pre-release）候选（`0.7.1`）一律拒绝——升级即丢失 fork 补丁；更新基线的候选与 fork 自身 `0.7.1-fork.n` 线照常升级。
+- 改进 VOM 视觉发现诊断：图块区完全位于剪裁盒内的 canvas 不再因包含块不确定被排除，`incomplete` 警告按族携带 `detail` 原因（`excluded:<cause>`），且在各事实源间一致过滤。
+
+### 变更
+
+- Chrome CDP 原生输入现开启 100ms 前向投递窗：先于浏览器输入管线就绪下发的手势被前向投递，而非误判为合成输入，修复慢机器上的人类活动误判。
+- 扩展发布流水线将 fork 版本 `0.7.1-fork.n` 转译为 Chrome 商店兼容的四段 manifest `version`（`0.7.1.n`），`version_name` 保留 `0.7.1-fork.n`，保证商店上传所需的版本单调递增。
+
+### 修复
+
+- 修复 drag capture 手势在默认 1s 输入预算后被拒：capture 路径现与 DOM 路径传相同的 `inputBudgetMs`（`hold + duration + 1s`），步进间暂停在 abort 时提前返回，按住的按键及时释放。
+- 修复 `raw-mouse` 动作提示宣传 `"kind":"press"`（协议枚举实为 `pressed`/`moved`/`released`），首次照提示修改必二次失败。
+- 修复 CNB 镜像链使 fork 发版真正抵达 CNB 镜像：纠正产生 `/-/releases/undefined/...` 上传地址的变量遮蔽缺陷，将 release 附件同步从结构性失效的 `release` 触发改到 `workflow_run`，`--all` 同步全部 tag（原先只同步第一个），tag 强推使重定向的发版 tag 跟随 GitHub 侧。
+
 ## [0.7.1] - 2026-12-18
 
 ### 新增
