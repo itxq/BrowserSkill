@@ -118,7 +118,7 @@ async function syncRelease(rel) {
     if (buf.length !== asset.size) {
       throw new Error(`downloaded ${asset.name} size ${buf.length} != ${asset.size}`);
     }
-    const upload = await cnb("POST", `/-/releases/${cnb.id}/asset-upload-url`, {
+    const upload = await cnb("POST", `/-/releases/${cnbRel.id}/asset-upload-url`, {
       asset_name: asset.name,
       size: buf.length,
       overwrite: true,
@@ -137,7 +137,7 @@ async function syncRelease(rel) {
     );
     await cnb(
       "POST",
-      `/-/releases/${cnb.id}/asset-upload-confirmation/${token}/${assetPath}?ttl=0`,
+      `/-/releases/${cnbRel.id}/asset-upload-confirmation/${token}/${assetPath}?ttl=0`,
     );
     console.log(`  asset uploaded: ${asset.name} (${buf.length} bytes)`);
   }

@@ -179,7 +179,7 @@ fn action_shape_hint(action: Action) -> &'static str {
         Action::ScrollTo => r#"scroll-to expects {"ref":"eN"} or {"selector":"..."}"#,
         Action::Wheel => r#"wheel expects {"delta_y":600,"ref":"eN"} (ref optional)"#,
         Action::RawMouse => {
-            r#"raw-mouse expects {"actions":[{"kind":"press","x":100,"y":200},...] } — complete press/move/release gestures in order"#
+            r#"raw-mouse expects {"actions":[{"kind":"pressed","x":100,"y":200},...]} — kinds: pressed/moved/released, complete gestures in order"#
         }
         Action::Navigate => r#"navigate expects {"url":"https://..."}"#,
     }

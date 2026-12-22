@@ -575,7 +575,19 @@ async function dragVisualPoint(
   const steps = Math.max(2, Math.min(48, Math.round(duration / 16)));
   const pause = async (ms: number) => {
     if (ms <= 0) return;
-    await new Promise<void>((resolve) => setTimeout(resolve, ms));
+    // Abort-aware: pressing `signal` resolves early so a held key is released
+    // promptly instead of lingering for the full pause (cleanup still runs).
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, ms);
+      deps.signal?.addEventListener(
+        "abort",
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        { once: true },
+      );
+    });
   };
   try {
     deps.cdp.trackSessionTab?.(ctx.sessionId, tabId);
@@ -642,6 +654,9 @@ async function dragVisualPoint(
         });
       },
       true, // Visual target validation also needs the page blocker bypassed.
+      // Same input budget as the DOM path: capture gestures run hold+duration
+      // (up to 10s); the default 1s budget would fail-close long gestures.
+      (params.hold_ms ?? 0) + (params.duration_ms ?? 500) + 1_000,
     );
   } catch (error) {
     return {

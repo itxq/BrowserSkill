@@ -7,6 +7,31 @@ See the [Chinese changelog](CHANGELOG.zh-CN.md). Update both versions in the sam
 The CLI and extension may release separately. Protocol compatibility
 determines which versions can connect.
 
+## [0.7.1-fork.3] - 2026-12-23
+
+Fork-only release on top of upstream 0.7.1. All entries below are changes the
+fork carries beyond the upstream baseline; the upstream sections above are
+unchanged.
+
+### Added
+
+- Added `bsk step --action raw-mouse` (protocol `RawMouseParams`, MCP `bsk_interact` entry): ordered native `Input.dispatchMouseEvent` gestures (pressed/moved/released, up to 64 steps) over viewport coordinates, wired through `depends_on`/`trusted` channels — an escape hatch for canvases and controls DOM events cannot reach, with input-fidelity reporting.
+- Added `bsk drag --capture <ref> --image-x N --image-y N`: anchor the drag source at a point captured from the visual-ref screenshot of the source instead of its element action point, for canvas-style targets where the element origin is not the grab point.
+- Extended MCP tools: `bsk_interact` click forwards capture-point anchoring like `bsk click`; `bsk_plan` and `bsk_interact` surface step-cache flags via `sync_after`; `bsk_inspect view` mirrors `bsk view`'s `--find` search and `--context-lines` window; and three additional parameter-surface options (`--full`, unbounded budgets, save-full passthrough).
+- Added a fork upgrade guard: official (non-prerelease) candidates on the same numeric baseline as the installed fork build (e.g. `0.7.1` vs `0.7.1-fork.2`) are rejected because upgrading would discard fork patches, while candidates on a newer baseline and fork's own `0.7.1-fork.n` line upgrade normally.
+- Improved VOM visual discovery diagnostics: canvases whose tile area sits fully inside the clip box are no longer excluded on uncertain containing blocks, and `incomplete` warnings carry per-family `detail` reasons (`excluded:<cause>`) filtered consistently across fact sources.
+
+### Changed
+
+- Native Chrome CDP input now opens a 100 ms forward delivery window: gestures dispatched before the browser's input pipeline catches up are delivered forward instead of being misjudged as synthetic, fixing human-activity false positives on slow machines.
+- The extension release pipeline translates the fork version `0.7.1-fork.n` into a CWS-compatible four-segment manifest `version` (`0.7.1.n`) while keeping `0.7.1-fork.n` in `version_name`, so store uploads keep the required monotonic version order.
+
+### Fixed
+
+- Fixed drag capture gestures being rejected after the default 1s input budget: the capture path now passes the same `inputBudgetMs` as the DOM path (`hold + duration + 1s`), and its inter-step pauses resolve early on abort so held buttons are released promptly.
+- Fixed the `raw-mouse` action hint advertising `"kind":"press"` when the protocol enum is `pressed`/`moved`/`released`, which made a first attempt fail twice.
+- Fixed the CNB mirror chain so fork releases actually reach the CNB mirror: corrected a variable-shadowing bug that produced `/-/releases/undefined/...` upload URLs, moved release-asset sync from a structurally dead `release` trigger to `workflow_run`, made `--all` sync every tag instead of only the first, and force-push tags so retargeted release tags follow the GitHub side.
+
 ## [0.7.1] - 2026-12-18
 
 ### Added

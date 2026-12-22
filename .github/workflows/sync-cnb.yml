@@ -3,12 +3,18 @@ name: Sync CNB
 # Fork: mirror GitHub (code/tags/releases) to cnb.cool/xqitw/BrowserSkill.
 # The CNB repo is a pure read mirror + the domestic `bsk update` source
 # (CNB release attachments + the update-manifest orphan branch).
+#
+# Release assets sync on `workflow_run` instead of `release: published`:
+# releases here are created by the release workflows' GITHUB_TOKEN, and
+# GitHub does not start new runs for events triggered by that token, so a
+# `release` trigger never fires for them.
 on:
   push:
     branches: [main]
     tags: ["cli-v*", "ext-v*"]
-  release:
-    types: [published]
+  workflow_run:
+    workflows: ["Release CLI", "Release Extension", "Release Assets"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +26,10 @@ concurrency:
 
 jobs:
   sync:
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -33,14 +43,21 @@ jobs:
         run: |
           git remote add cnb "https://itxq:${CNB_TOKEN}@cnb.cool/xqitw/BrowserSkill.git"
           git push cnb "HEAD:refs/heads/main"
-          git push cnb --tags
+          # Pure mirror semantics: moved/retargeted tags must follow the GH
+          # side (a plain push rejects non-fast-forward tag updates).
+          git push cnb --tags --force
 
-      - name: Sync release assets (release events only)
-        if: github.event_name == 'release'
+      - name: Sync release assets (after a release workflow finished)
+        if: github.event_name == 'workflow_run'
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/sync-cnb.sh "${{ github.event.release.tag_name }}"
+          RELEASE_TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          case "$RELEASE_TAG" in
+            cli-v*|ext-v*) bash scripts/sync-cnb.sh "$RELEASE_TAG" ;;
+            *) echo "head_branch '$RELEASE_TAG' is not a release tag; skipping asset sync." ;;
+          esac
 
       - name: Full mirror (manual dispatch only)
         if: github.event_name == 'workflow_dispatch'
@@ -49,6 +66,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/sync-cnb.sh --all
 
-      - name: Skip release sync (code push event)
+      - name: Skip release sync (code/tag push event)
         if: github.event_name == 'push'
-        run: echo "Code/tags synced above; release assets sync on release publish events."
+        run: echo "Code/tags synced above; release assets sync on workflow_run after the release workflow finishes."
