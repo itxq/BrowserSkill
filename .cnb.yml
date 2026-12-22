@@ -3,8 +3,11 @@
 # 本文件由 GH 侧 main 统一维护，CNB 侧流水线跑时 force 镜像对齐 GH main。
 
 .mirror: &mirror
+  imports:
+    # GH_TOKEN（GitHub API 认证，限流 5000/h/账号）+ CNB_TOKEN 等，不落库
+    - https://cnb.cool/xqitw/api-key/-/blob/main/env-github.yml
   docker:
-    image: node:22-bookworm
+    image: docker.cnb.cool/xqitw/docker/dev-base:latest
   env:
     CNB_SLUG: xqitw/BrowserSkill
     GH_REPO: itxq/BrowserSkill

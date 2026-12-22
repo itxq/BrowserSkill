@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 
 /**
- * GH → CNB mirror core（CNB 流水线内执行，CNB_TOKEN 为本仓 rw 临时令牌）。
+ * GH → CNB mirror core（CNB 流水线内执行）。
  *
- * v3：git-only 镜像——零 GitHub API 依赖。CNB runner 出口为共享腾讯云 IP，
- * 匿名 GH API（60/h/IP）限流配额不可控（实测 403 概率性出现），故全部信息
- * 从 git 通道获取：
- * - git ls-remote 探测 tags（cli-v* / ext-v*），附件清单按发布命名规则推断
- * - Release 镜像：CNB 侧缺名即下载上传（附件发布后不可变，名字在=已同步）
+ * - CNB_TOKEN：流水线内置本仓 rw 临时令牌（CNB 侧全部写操作）
+ * - GH_TOKEN：imports 密钥仓注入（api-key/env-github.yml）——GitHub API
+ *   认证调用（限流 5000/h/账号，匿名共享 IP 配额不可控的问题就此消除），
+ *   Release 清单按实际 assets 精确对齐（不靠命名规则推断）
  * - git 同步走 PR 形态（force push mirror/main → PR → merge，main 直推保护零接触）
  */
 
@@ -23,7 +22,7 @@ const CNB_TOKEN = process.env.CNB_TOKEN;
 const CNB_TOKEN_USER = process.env.CNB_TOKEN_USER_NAME || "itxq";
 const CNB_API_BASE = `https://api.cnb.cool/${CNB_SLUG}`;
 const CNB_PUSH_URL = `https://${CNB_TOKEN_USER}:${CNB_TOKEN}@cnb.cool/${CNB_SLUG}.git`;
-const GH_DOWNLOAD_BASE = `https://github.com/${GH_REPO}/releases/download`;
+const GH_TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 
 if (!CNB_TOKEN) {
   console.error("CNB_TOKEN is required");
@@ -54,46 +53,21 @@ async function cnb(method, path, body) {
   return data;
 }
 
+async function gh(path) {
+  const headers = {
+    "User-Agent": "browserskill-cnb-mirror",
+    Accept: "application/vnd.github+json",
+  };
+  if (GH_TOKEN) headers.Authorization = `Bearer ${GH_TOKEN}`;
+  const res = await fetch(`https://api.github.com/repos/${GH_REPO}${path}`, { headers });
+  if (!res.ok) throw new Error(`GH ${path} → ${res.status}`);
+  return res.json();
+}
+
 async function download(url) {
   const res = await fetch(url, { headers: { "User-Agent": "browserskill-cnb-mirror" } });
   if (!res.ok) throw new Error(`download ${url} → ${res.status}`);
   return Buffer.from(await res.arrayBuffer());
-}
-
-/** GH tags → fork 版本线 release 清单（git-only 推断，零 API） */
-function discoverReleases() {
-  const raw = sh(`git ls-remote --tags "${GH_REPO_URL}"`);
-  const tags = [
-    ...new Set(
-      raw
-        .split("\n")
-        .map((line) => line.match(/refs\/tags\/(cli-v[\w.+-]+|ext-v[\w.+-]+)$/)?.[1])
-        .filter(Boolean),
-    ),
-  ];
-  const releases = tags.map((tag) => {
-    const version = tag.replace(/^(cli|ext)-v/, "");
-    const assets = tag.startsWith("cli-v")
-      ? [
-          `bsk-v${version}-aarch64-apple-darwin.tar.gz`,
-          `bsk-v${version}-x86_64-apple-darwin.tar.gz`,
-          `bsk-v${version}-aarch64-unknown-linux-musl.tar.gz`,
-          `bsk-v${version}-x86_64-unknown-linux-musl.tar.gz`,
-          `bsk-v${version}-x86_64-pc-windows-msvc.zip`,
-          "version.json",
-        ]
-      : [
-          `browser-skill-extension-v${version}-chrome.zip`,
-          `browser-skill-extension-v${version}-firefox.zip`,
-        ];
-    // ext 先行排序：CNB latest 语义排除 prerelease，cli 正式版保持在列表尾部被
-    // 最后镜像时仍以 make_latest=true 收口（顺序对 CNB make_latest 无实质影响，
-    // 此处仅保持稳定输出）
-    return { tag, version, assets, prerelease: tag.startsWith("ext-v") };
-  });
-  return releases.sort(
-    (a, b) => Number(b.prerelease) - Number(a.prerelease) || a.tag.localeCompare(b.tag),
-  );
 }
 
 /** Git 镜像（PR 形态）：mirror/main 工作分支 → PR → 自动合并 */
@@ -142,10 +116,10 @@ async function gitMirrorViaPR() {
   console.log(`PR #${number} merged`);
 }
 
-/** Release 镜像：CNB 侧缺名的附件从 GH 下载补齐（发布后附件不可变，名字在=已同步） */
+/** Release 镜像：按 GH 实际 assets 精确对齐（按名+大小幂等） */
 async function syncRelease(rel) {
-  const { tag, version, assets, prerelease } = rel;
-  console.log(`=== ${tag} (prerelease=${prerelease}) ===`);
+  const tag = rel.tag_name;
+  console.log(`=== ${tag} (prerelease=${rel.prerelease}) ===`);
 
   let cnb;
   try {
@@ -153,24 +127,28 @@ async function syncRelease(rel) {
   } catch {
     cnb = await cnb("POST", `/-/releases`, {
       tag_name: tag,
-      name: tag.startsWith("cli-v") ? `bsk ${version}` : `BrowserSkill Extension ${version}`,
-      body: `Mirrored from GitHub release ${tag}.`,
-      prerelease,
+      name: rel.name || tag,
+      body: rel.body || "",
+      prerelease: rel.prerelease,
       make_latest: tag.startsWith("cli-v") ? "true" : "false",
     });
     console.log("  CNB release created");
   }
 
-  const existing = new Set((cnb.assets || []).map((a) => a.name));
-  for (const name of assets) {
-    if (existing.has(name)) {
-      console.log(`  asset ok: ${name}`);
+  const existing = new Map((cnb.assets || []).map((a) => [a.name, a]));
+  for (const asset of rel.assets) {
+    const have = existing.get(asset.name);
+    if (have && have.size === asset.size) {
+      console.log(`  asset ok: ${asset.name}`);
       continue;
     }
-    console.log(`  asset missing: ${name} → downloading from GH`);
-    const buf = await download(`${GH_DOWNLOAD_BASE}/${tag}/${name}`);
+    console.log(`  asset to sync: ${asset.name}`);
+    const buf = await download(asset.browser_download_url);
+    if (buf.length !== asset.size) {
+      throw new Error(`downloaded ${asset.name} size ${buf.length} != ${asset.size}`);
+    }
     const upload = await cnb("POST", `/-/releases/${cnb.id}/asset-upload-url`, {
-      asset_name: name,
+      asset_name: asset.name,
       size: buf.length,
       overwrite: true,
       ttl: 0,
@@ -180,7 +158,7 @@ async function syncRelease(rel) {
       body: buf,
       headers: { "Content-Type": "application/octet-stream" },
     });
-    if (!put.ok) throw new Error(`asset PUT ${name} → ${put.status}`);
+    if (!put.ok) throw new Error(`asset PUT ${asset.name} → ${put.status}`);
     const parsed = new URL(upload.verify_url);
     const token = parsed.pathname.split("/asset-upload-confirmation/")[1].split("/")[0];
     const assetPath = decodeURIComponent(
@@ -190,12 +168,13 @@ async function syncRelease(rel) {
       "POST",
       `/-/releases/${cnb.id}/asset-upload-confirmation/${token}/${assetPath}?ttl=0`,
     );
-    console.log(`  asset uploaded: ${name} (${buf.length} bytes)`);
+    console.log(`  asset uploaded: ${asset.name} (${buf.length} bytes)`);
   }
 }
 
+const releases = (await gh("/releases?per_page=30")).filter((r) => !r.draft);
 await gitMirrorViaPR();
-for (const rel of discoverReleases()) {
+for (const rel of releases) {
   await syncRelease(rel);
 }
 console.log("mirror done");
