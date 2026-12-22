@@ -1,13 +1,20 @@
-//! Domestic downloads first, with a version-pinned GitHub fallback. Explicit
-//! manifest overrides remain isolated from the built-in public sources.
+//! CNB (domestic-first) downloads with a version-pinned GitHub fallback.
+//! Explicit manifest overrides remain isolated from the built-in public sources.
+//!
+//! Fork: the upstream domestic source is Tencent's own COS bucket, which the
+//! fork cannot publish to — querying it would hand fork users upstream
+//! builds and silently drop every fork patch. The fork mirror publishes the
+//! same manifest + same-named assets on cnb.cool (domestic-first) and GitHub
+//! Releases (fallback).
 
 use super::*;
 
-pub const DEFAULT_MANIFEST_URL: &str = "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/version.json";
-const DOMESTIC_DOWNLOAD_BASE: &str = "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable";
+pub const DEFAULT_MANIFEST_URL: &str =
+    "https://cnb.cool/xqitw/BrowserSkill/-/git/raw/update-manifest/version.json";
+const DOMESTIC_DOWNLOAD_BASE: &str = "https://cnb.cool/xqitw/BrowserSkill/-/releases/download";
 const GITHUB_MANIFEST_URL: &str =
-    "https://github.com/Tencent/BrowserSkill/releases/latest/download/version.json";
-const GITHUB_RELEASE_BASE: &str = "https://github.com/Tencent/BrowserSkill/releases/download";
+    "https://github.com/itxq/BrowserSkill/releases/latest/download/version.json";
+const GITHUB_RELEASE_BASE: &str = "https://github.com/itxq/BrowserSkill/releases/download";
 const RECOVERY_HINT: &str = "Check your network/proxy settings and retry `bsk update`.";
 
 #[derive(Debug, thiserror::Error)]
@@ -66,47 +73,24 @@ impl Sources<'_> {
             ],
             |url| {
                 let mut manifest = fetch_manifest_with_client(client, url)?;
-                // The website currently mirrors version.json unchanged, so
-                // its asset URLs still point to GitHub. Use the website's
-                // platform filenames, retaining the manifest's checksum.
-                // Also prefer domestic archives when only the domestic
-                // manifest failed and GitHub supplied the metadata instead.
-                for (key, filename, target) in [
-                    (
-                        "darwin-arm64",
-                        "bsk-macos-arm64.tar.gz",
-                        "aarch64-apple-darwin",
-                    ),
-                    (
-                        "darwin-x64",
-                        "bsk-macos-intel.tar.gz",
-                        "x86_64-apple-darwin",
-                    ),
-                    (
-                        "linux-arm64",
-                        "bsk-linux-arm64.tar.gz",
-                        "aarch64-unknown-linux-musl",
-                    ),
-                    (
-                        "linux-x64",
-                        "bsk-linux-x64.tar.gz",
-                        "x86_64-unknown-linux-musl",
-                    ),
-                    (
-                        "windows-x64",
-                        "bsk-windows-x64.zip",
-                        "x86_64-pc-windows-msvc",
-                    ),
+                // The CNB manifest mirrors the GitHub one unchanged, so its
+                // asset URLs still point to GitHub. The CNB release carries
+                // the same-named assets, so rewrite each URL to the domestic
+                // release attachment (tag/version-pinned) and pin the GitHub
+                // fallback to this manifest's release — never combine
+                // latest-version bytes with another release's hash.
+                for (key, target, suffix) in [
+                    ("darwin-arm64", "aarch64-apple-darwin", "tar.gz"),
+                    ("darwin-x64", "x86_64-apple-darwin", "tar.gz"),
+                    ("linux-arm64", "aarch64-unknown-linux-musl", "tar.gz"),
+                    ("linux-x64", "x86_64-unknown-linux-musl", "tar.gz"),
+                    ("windows-x64", "x86_64-pc-windows-msvc", "zip"),
                 ] {
                     if let Some(asset) = manifest.assets.get_mut(key) {
-                        let suffix = if key == "windows-x64" {
-                            "zip"
-                        } else {
-                            "tar.gz"
-                        };
-                        asset.url = format!("{}/{filename}", self.domestic_base);
-                        // Pin the fallback to this manifest's release;
-                        // never combine latest-version bytes with its hash.
+                        asset.url = format!(
+                            "{}/{}/bsk-v{}-{target}.{suffix}",
+                            self.domestic_base, manifest.tag, manifest.version
+                        );
                         asset.fallback_url = Some(format!(
                             "{GITHUB_RELEASE_BASE}/{}/bsk-v{}-{target}.{suffix}",
                             manifest.tag, manifest.version

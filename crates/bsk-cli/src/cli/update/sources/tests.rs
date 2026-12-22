@@ -140,27 +140,27 @@ fn domestic_manifest_and_all_platform_archives_take_priority() {
     for (platform, filename, archive) in [
         (
             "darwin-arm64",
-            "bsk-macos-arm64.tar.gz",
+            "bsk-v99.0.0-aarch64-apple-darwin.tar.gz",
             "aarch64-apple-darwin.tar.gz",
         ),
         (
             "darwin-x64",
-            "bsk-macos-intel.tar.gz",
+            "bsk-v99.0.0-x86_64-apple-darwin.tar.gz",
             "x86_64-apple-darwin.tar.gz",
         ),
         (
             "linux-arm64",
-            "bsk-linux-arm64.tar.gz",
+            "bsk-v99.0.0-aarch64-unknown-linux-musl.tar.gz",
             "aarch64-unknown-linux-musl.tar.gz",
         ),
         (
             "linux-x64",
-            "bsk-linux-x64.tar.gz",
+            "bsk-v99.0.0-x86_64-unknown-linux-musl.tar.gz",
             "x86_64-unknown-linux-musl.tar.gz",
         ),
         (
             "windows-x64",
-            "bsk-windows-x64.zip",
+            "bsk-v99.0.0-x86_64-pc-windows-msvc.zip",
             "x86_64-pc-windows-msvc.zip",
         ),
     ] {
@@ -170,7 +170,7 @@ fn domestic_manifest_and_all_platform_archives_take_priority() {
             .unwrap();
         assert_eq!(
             candidate.asset.url,
-            server.url(&format!("/domestic/{filename}"))
+            server.url(&format!("/domestic/cli-v99.0.0/{filename}"))
         );
         assert_eq!(
             candidate.asset.fallback_url.unwrap(),
@@ -204,7 +204,7 @@ fn unavailable_or_unusable_domestic_manifests_fall_back_to_github() {
         // Metadata failure does not prevent trying a healthy domestic archive.
         assert_eq!(
             manifest.assets["darwin-arm64"].url,
-            server.url("/domestic/bsk-macos-arm64.tar.gz")
+            server.url("/domestic/cli-v99.0.0/bsk-v99.0.0-aarch64-apple-darwin.tar.gz")
         );
     }
 }
