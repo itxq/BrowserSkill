@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * GH → CNB mirror core: releases/assets + update-manifest orphan branch.
  *
@@ -9,9 +10,9 @@
  * - assets already present with same size are skipped (idempotent)
  */
 
-import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
-import { writeFileSync, mkdtempSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -84,10 +85,7 @@ async function cnbAssetUpload(releaseId, name, buf) {
   const assetPath = decodeURIComponent(
     parsed.pathname.split("/asset-upload-confirmation/")[1].split("/").slice(1).join("/"),
   );
-  await cnb(
-    "POST",
-    `/${releaseId}/asset-upload-confirmation/${token}/${assetPath}?ttl=0`,
-  );
+  await cnb("POST", `/${releaseId}/asset-upload-confirmation/${token}/${assetPath}?ttl=0`);
   console.log(`  asset uploaded: ${name} (${buf.length} bytes)`);
 }
 
