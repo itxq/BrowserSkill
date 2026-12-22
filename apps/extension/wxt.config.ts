@@ -14,6 +14,15 @@ import { DEFAULT_DAEMON_WS_URL } from "./src/transport/generated/methods";
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(resolve(here, "package.json"), "utf8")) as { version: string };
 const EXTENSION_VERSION = pkg.version;
+// fork 版本（如 0.7.1-fork.3）转译 Chrome 商店四段数字版本：CWS 版本须单调
+// 递增（商店现存 0.7.1.2），wxt 默认 simplifyVersion 会丢 pre-release 段出
+// 0.7.1 导致倒退被拒；fork 后缀进 version_name 供商店页展示。官方无后缀
+// 版本不转译，走 wxt 默认路径。
+const FORK_VERSION_MATCH = EXTENSION_VERSION.match(/^(\d+\.\d+\.\d+)-fork\.(\d+)$/);
+const MANIFEST_VERSION = FORK_VERSION_MATCH
+  ? `${FORK_VERSION_MATCH[1]}.${FORK_VERSION_MATCH[2]}`
+  : undefined;
+const MANIFEST_VERSION_NAME = FORK_VERSION_MATCH ? EXTENSION_VERSION : undefined;
 const ENV_EXTENSION_BUILD = process.env.BSK_EXT_BUILD?.trim();
 let EXTENSION_BUILD = ENV_EXTENSION_BUILD || "unknown";
 if (!ENV_EXTENSION_BUILD) {
@@ -52,6 +61,8 @@ export default defineConfig({
   },
   manifest: ({ browser }) => {
     const common = {
+      version: MANIFEST_VERSION,
+      version_name: MANIFEST_VERSION_NAME,
       name: "BrowserSkill CE",
       description:
         "Let AI agents use your logged-in browser in a separate Agent Window—without interrupting your work. Powered by the bsk CLI.",
