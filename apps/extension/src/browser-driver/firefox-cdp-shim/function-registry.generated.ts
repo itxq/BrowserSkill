@@ -1246,7 +1246,7 @@ export const GENERATED_PAGE_CODE_REGISTRY: PageCodeRegistry = new Map<string, An
   ["function:function() { return Boolean(this.ownerDocument?.hasFocus?.()); }", (function() { return Boolean(this.ownerDocument?.hasFocus?.()); }) as AnyPageFn],
   // tools/vom/form-capture.ts:293
   ["function:function() { return this.form !== null; }", (function() { return this.form !== null; }) as AnyPageFn],
-  // tools/drag.ts:236
+  // tools/drag.ts:285
   ["function:function() { return this.isConnected && !this.matches(':disabled,[aria-disabled=\"true\"]') && !this.closest('[inert]'); }", (function() { return this.isConnected && !this.matches(':disabled,[aria-disabled="true"]') && !this.closest('[inert]'); }) as AnyPageFn],
   // tools/vom/document-identity.ts:109
   ["function:function() { return this.isConnected && this.ownerDocument === document ? document.documentElement : null; }", (function() { return this.isConnected && this.ownerDocument === document ? document.documentElement : null; }) as AnyPageFn],
