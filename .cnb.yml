@@ -13,11 +13,9 @@
     - name: probe-github-connectivity
       script: |
         set -e
-        echo "== 探测 CNB runner → github =="
+        echo "== 探测 CNB runner → github（git 通道，零 API 依赖）=="
         git ls-remote --heads "$GH_REPO_URL" | head -2
-        code=$(curl -s -o /dev/null -w "%{http_code}" "https://api.github.com/repos/$GH_REPO/releases?per_page=1")
-        echo "api.github.com: $code"
-        [ "$code" = "200" ] || { echo "github api 不可达，镜像中止" >&2; exit 1; }
+        echo "github git 通道可达"
     # git + Release + update 清单镜像统一由 mirror-cnb.mjs 承担（git 走 PR 形态：
     # mirror/main 工作分支 → PR → 自动合并，绕开 main 直推保护；树一致时幂等跳过）
     - name: mirror-from-github
