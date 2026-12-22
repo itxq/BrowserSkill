@@ -87,14 +87,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Fork 语义：版本恒含 '-'（0.7.1-fork.n）→ prerelease 徽章保留测试版语义，
-          # 但显式占 latest——install.sh 默认从 /releases/latest 发现 version.json，
-          # ext release（上游挂法恒正式）不能让它抢占 latest 通道
-          if [[ "$VERSION" == *-* ]]; then
-            EXTRA=(--prerelease --latest=true)
-          else
-            EXTRA=(--latest=true)
-          fi
+          # Fork 语义（实测约束）：GitHub /releases/latest 排除 prerelease release——
+          # fork 版本恒含 '-'（0.7.1-fork.n），若挂 prerelease 徽章则 install.sh 的
+          # latest 发现通道结构性 404。故 CLI release 恒挂正式并占 latest，测试版
+          # 语义由版本号本身（fork 字样）表达；ext release（无 version.json）挂
+          # prerelease 退出 latest 竞争（release-extension.yml 同步适配）
+          EXTRA=(--latest=true)
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
                  --title "bsk ${VERSION}" --generate-notes "${EXTRA[@]}"
