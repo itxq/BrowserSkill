@@ -92,11 +92,11 @@ async function syncRelease(rel) {
   const tag = rel.tag_name;
   console.log(`=== ${tag} (prerelease=${rel.prerelease}) ===`);
 
-  let cnb;
+  let cnbRel;
   try {
-    cnb = await cnb("GET", `/-/releases/tags/${tag}`);
+    cnbRel = await cnb("GET", `/-/releases/tags/${tag}`);
   } catch {
-    cnb = await cnb("POST", `/-/releases`, {
+    cnbRel = await cnb("POST", `/-/releases`, {
       tag_name: tag,
       name: rel.name || tag,
       body: rel.body || "",
@@ -106,7 +106,7 @@ async function syncRelease(rel) {
     console.log("  CNB release created");
   }
 
-  const existing = new Map((cnb.assets || []).map((a) => [a.name, a]));
+  const existing = new Map((cnbRel.assets || []).map((a) => [a.name, a]));
   for (const asset of rel.assets) {
     const have = existing.get(asset.name);
     if (have && have.size === asset.size) {
