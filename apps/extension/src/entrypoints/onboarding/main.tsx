@@ -55,7 +55,8 @@ function OnboardingPage() {
             fontSize: "14px",
           }}
         >
-          Site access is enabled. You can close this tab and use BrowserSkill CE with <code>bsk</code>.
+          Site access is enabled. You can close this tab and use BrowserSkill CE with{" "}
+          <code>bsk</code>.
         </div>
       ) : (
         <div>
