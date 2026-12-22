@@ -306,7 +306,8 @@ mod tests {
             "test",
         ])
         .unwrap()
-        .command else {
+        .command
+        else {
             panic!("drag")
         };
         assert_eq!(args.capture.as_deref(), Some("abc"));
@@ -314,8 +315,16 @@ mod tests {
         assert_eq!(args.image_y, Some(30.0));
         // --capture alone is a clap-level error (requires image coordinates).
         assert!(
-            Cli::try_parse_from(["bsk", "drag", "@e3", "--capture", "abc", "--session", "test"])
-                .is_err()
+            Cli::try_parse_from([
+                "bsk",
+                "drag",
+                "@e3",
+                "--capture",
+                "abc",
+                "--session",
+                "test"
+            ])
+            .is_err()
         );
         // capture + selector source is rejected before starting a daemon.
         let Command::Drag(args) = Cli::try_parse_from([
@@ -334,7 +343,8 @@ mod tests {
             "test",
         ])
         .unwrap()
-        .command else {
+        .command
+        else {
             panic!("drag")
         };
         assert!(matches!(

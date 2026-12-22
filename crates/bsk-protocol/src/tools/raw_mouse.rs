@@ -128,6 +128,9 @@ mod tests {
             .get("minItems")
             .and_then(|v| v.as_u64())
             .expect("actions minItems");
-        assert_eq!(min_items, 1, "empty action lists must fail schema validation");
+        assert_eq!(
+            min_items, 1,
+            "empty action lists must fail schema validation"
+        );
     }
 }

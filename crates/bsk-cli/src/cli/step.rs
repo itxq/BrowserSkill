@@ -865,6 +865,7 @@ mod tests {
         assert_eq!(run(&a, false, true, false)["observation"]["text"], "@vom 1");
     }
 
+    #[test]
     fn finish_value_cli_cancel_flag_scoped_to_cli_path_only() {
         business_rpc::set_cancel_requested_for_test(true);
         // MCP 长驻通道（check_cli_cancel=false）：进程级 SIGINT 旗标不得改写成功结果

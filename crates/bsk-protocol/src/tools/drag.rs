@@ -129,7 +129,8 @@ mod tests {
 
     #[test]
     fn capture_fields_round_trip_and_default_to_none() {
-        let base = serde_json::json!({"session_id":"s", "source":{"ref":"e1"}, "delta":{"x":3.5,"y":4.5}});
+        let base =
+            serde_json::json!({"session_id":"s", "source":{"ref":"e1"}, "delta":{"x":3.5,"y":4.5}});
         let none = serde_json::from_value::<DragParams>(base.clone()).unwrap();
         assert_eq!(none.capture_id, None);
         assert_eq!(none.image_x, None);

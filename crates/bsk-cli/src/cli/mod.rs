@@ -73,6 +73,7 @@ use crate::cli::interaction::{
 use crate::cli::navigate::{NavigateCommand, NavigateHistoryArgs, ReloadArgs};
 use crate::cli::network::NetworkArgs;
 use crate::cli::observe::ObserveArgs;
+use crate::cli::raw_mouse::RawMouseArgs;
 use crate::cli::record::RecordCmd;
 use crate::cli::screenshot::ScreenshotArgs;
 use crate::cli::scroll::ScrollToArgs;
@@ -82,7 +83,6 @@ use crate::cli::tab::TabCmd;
 use crate::cli::update::UpdateArgs;
 use crate::cli::upload::UploadArgs;
 use crate::cli::waits::{WaitForElementArgs, WaitForNavigationArgs, WaitMsArgs};
-use crate::cli::raw_mouse::RawMouseArgs;
 use crate::cli::wheel::WheelArgs;
 use crate::cli::window::WindowCmd;
 

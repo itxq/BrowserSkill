@@ -77,8 +77,7 @@ pub fn dispatch(
     match format {
         Format::Json => println!(
             "{}",
-            serde_json::to_string_pretty(&reply)
-                .map_err(|e| CliError::Local(e.into()))?
+            serde_json::to_string_pretty(&reply).map_err(|e| CliError::Local(e.into()))?
         ),
         Format::Human => {
             let fidelity = crate::cli::interaction::synthetic_fidelity_suffix(reply.input_fidelity);
