@@ -60,8 +60,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Fork: aarch64 同样走 Intel runner 交叉编译——macos-latest 免费池对 darwin
+          # 构建系统性取消（4 轮实测 3 次 cancelled，x86_64/aarch64 各轮轮中招）
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
             archive: tar.gz
           # Fork: x86_64 走 Intel runner 本机构建——macos-latest(arm64) 交叉编译 x86_64
           # 会在免费池回收窗口被系统性取消（连续 3 次 ~15min cancelled，实测）
