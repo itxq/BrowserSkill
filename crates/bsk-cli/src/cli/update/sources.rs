@@ -13,7 +13,8 @@ use super::*;
 // 恒定 URL 自动跟随最新正式 release，供给链零新增（version.json 即 Release 附件）
 pub const DEFAULT_MANIFEST_URL: &str =
     "https://cnb.cool/xqitw/BrowserSkill/-/releases/latest/download/version.json";
-const DOMESTIC_DOWNLOAD_BASE: &str = "https://cnb.cool/xqitw/BrowserSkill/-/releases/latest/download";
+const DOMESTIC_DOWNLOAD_BASE: &str =
+    "https://cnb.cool/xqitw/BrowserSkill/-/releases/latest/download";
 const GITHUB_MANIFEST_URL: &str =
     "https://github.com/itxq/BrowserSkill/releases/latest/download/version.json";
 const GITHUB_RELEASE_BASE: &str = "https://github.com/itxq/BrowserSkill/releases/download";

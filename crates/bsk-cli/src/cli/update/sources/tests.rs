@@ -100,7 +100,6 @@ fn client() -> reqwest::blocking::Client {
         .unwrap()
 }
 
-
 fn asset_filename(platform: &str) -> String {
     let triple = match platform {
         "darwin-arm64" => "aarch64-apple-darwin",
@@ -110,7 +109,11 @@ fn asset_filename(platform: &str) -> String {
         "windows-x64" => "x86_64-pc-windows-msvc",
         other => unreachable!("unknown platform {other}"),
     };
-    let suffix = if platform == "windows-x64" { "zip" } else { "tar.gz" };
+    let suffix = if platform == "windows-x64" {
+        "zip"
+    } else {
+        "tar.gz"
+    };
     format!("bsk-v99.0.0-{triple}.{suffix}")
 }
 
