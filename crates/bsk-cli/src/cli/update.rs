@@ -196,6 +196,15 @@ impl UpdateManifest {
         if self.version <= current {
             return Ok(None);
         }
+        // fork 版本（pre-release，如 0.7.0-fork.1）与官方同基线版本互为覆盖关系
+        // （官方构建不含 fork 补丁，升级即丢失）——同基线的官方候选一律拒绝；
+        // 跨基线候选（跟上游新版本）放行，由用户决定是否跟进。
+        if !current.pre.is_empty()
+            && (self.version.major, self.version.minor, self.version.patch)
+                == (current.major, current.minor, current.patch)
+        {
+            return Ok(None);
+        }
 
         let asset = self
             .assets
@@ -941,10 +950,24 @@ fn cached_update_hint(
     auto_update: bool,
     last_attempt: Option<&UpdateRecord>,
 ) -> Result<Option<String>> {
+    // fork pre-release 构建不发同基线官方升级提示（升级即覆盖丢失 fork 补丁，
+    // 见 update_candidate）
+    let Ok(current) = Version::parse(current_version.trim_start_matches('v')) else {
+        return Ok(None);
+    };
     let Some(cache) = read_update_cache(cache_path)? else {
         return Ok(None);
     };
     if !cache.is_fresh(now_epoch_secs, UPDATE_CHECK_INTERVAL) {
+        return Ok(None);
+    }
+    let latest_same_baseline = Version::parse(cache.latest_version.trim_start_matches('v'))
+        .map(|latest| {
+            (latest.major, latest.minor, latest.patch)
+                == (current.major, current.minor, current.patch)
+        })
+        .unwrap_or(false);
+    if !current.pre.is_empty() && latest_same_baseline {
         return Ok(None);
     }
     let skipped = Version::parse(cache.latest_version.trim_start_matches('v'))
@@ -1465,6 +1488,31 @@ mod tests {
         assert!(
             manifest
                 .update_candidate("0.2.0", "linux-x64")
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn update_candidate_never_upgrades_prerelease_fork_builds() {
+        let manifest = UpdateManifest::from_slice(
+            br#"{
+                "name": "bsk",
+                "version": "0.7.0",
+                "tag": "cli-v0.7.0",
+                "assets": {
+                    "linux-x64": {
+                        "url": "https://example.test/bsk.tar.gz",
+                        "sha256": "abc123"
+                    }
+                }
+            }"#,
+        )
+        .unwrap();
+        // fork pre-release（semver 上低于同号正式版）不得被官方通道升级覆盖
+        assert!(
+            manifest
+                .update_candidate("0.7.0-fork.1", "linux-x64")
                 .unwrap()
                 .is_none()
         );

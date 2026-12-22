@@ -88,13 +88,18 @@ fn daemon_stays_alive_while_ipc_connection_is_open() {
     let home = tmp.path().join("bsk");
     std::fs::create_dir_all(&home).unwrap();
 
+    // Slow CI containers can take longer than a 400ms idle window just to
+    // schedule this test between `daemon start` returning and the first IPC
+    // connect, by which time the daemon has already self-exited and removed
+    // its socket (CNB container: connect -> NotFound). Use a wide idle window
+    // so the assertions below exercise IPC keep-alive, not scheduler luck.
     let out = Command::new(bsk_bin())
         .env("BSK_HOME", &home)
         // Release checks and daemon replacement are outside this idle-lifecycle test.
         .env("BSK_AUTO_UPDATE", "off")
         .env("BSK_UPDATE_MANIFEST_URL", "http://127.0.0.1:1/disabled")
         .env("RUST_LOG", "warn")
-        .args(["daemon", "start", "--port", "0", "--daemon-idle", "400ms"])
+        .args(["daemon", "start", "--port", "0", "--daemon-idle", "2s"])
         .output()
         .expect("spawn bsk daemon start");
     assert!(
@@ -109,25 +114,36 @@ fn daemon_stays_alive_while_ipc_connection_is_open() {
     let pid = info["pid"].as_u64().expect("pid number") as i32;
     let sock = info["sock_path"].as_str().expect("sock path").to_string();
 
+    // daemon.json is written before the socket is bound; retry until connectable.
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let stream = rt
-        .block_on(UnixStream::connect(sock))
-        .expect("connect to daemon IPC");
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let stream = loop {
+        match rt.block_on(UnixStream::connect(&sock)) {
+            Ok(stream) => break stream,
+            Err(err) => {
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "connect to daemon IPC: {err}"
+                );
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+    };
 
-    std::thread::sleep(Duration::from_millis(650));
+    std::thread::sleep(Duration::from_millis(2500));
     assert!(
         unsafe { libc::kill(pid, 0) } == 0,
         "daemon should stay alive while IPC connection is open"
     );
 
     drop(stream);
-    std::thread::sleep(Duration::from_millis(100));
+    std::thread::sleep(Duration::from_millis(200));
     assert!(
         unsafe { libc::kill(pid, 0) } == 0,
         "daemon should restart the idle clock when the last IPC connection closes"
     );
     assert!(
-        wait_for_pid_exit(pid, Duration::from_secs(5)),
+        wait_for_pid_exit(pid, Duration::from_secs(8)),
         "daemon should self-exit after the IPC connection closes"
     );
 }
