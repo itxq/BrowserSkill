@@ -302,9 +302,7 @@ describe("Canvas discovery", () => {
       complete: false,
     });
     // 排除的 canvas 现在浮出为 incomplete 问题（overlay 路径无候选原因 → unknown）
-    expect(
-      (await discoverVisualCandidates(facts([doc]))).issues,
-    ).toMatchObject([
+    expect((await discoverVisualCandidates(facts([doc]))).issues).toMatchObject([
       {
         backendNodeId: 10,
         reason: "facts-unavailable",

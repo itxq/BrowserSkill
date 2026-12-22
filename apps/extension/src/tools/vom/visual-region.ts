@@ -230,10 +230,7 @@ export function extendVisualContext(
   };
   // Same first-mark-wins bookkeeping for the incomplete family; the code names
   // the exact missing evidence so VOM warnings can be triaged remotely.
-  const markIssue = (
-    reason: "facts-unavailable" | "geometry-unavailable",
-    code: string,
-  ) => {
+  const markIssue = (reason: "facts-unavailable" | "geometry-unavailable", code: string) => {
     if (!issue) {
       issue = reason;
       detail = node.tag ? `${node.tag}:${code}` : code;
@@ -398,7 +395,8 @@ export function resolveVisualRegion(input: {
       reason: "facts-unavailable",
       detail: `visibility=${visibility}`,
     };
-  if (!borderBox) return { status: "unavailable", reason: "geometry-unavailable", detail: "no-border-box" };
+  if (!borderBox)
+    return { status: "unavailable", reason: "geometry-unavailable", detail: "no-border-box" };
   if (!frameVisibleBox) return { status: "empty" };
   if (
     ![

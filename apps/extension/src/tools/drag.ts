@@ -17,15 +17,11 @@ import {
   resolveTargetTab,
   sendToFrameHandle,
 } from "./shared";
-import { isAbortError } from "./vom/capture-abort";
 import { pointReachesTarget } from "./target-hit";
 import { BoundedWaitError, waitBounded } from "./transfer-transaction";
-import {
-  resolveVisualRegionNow,
-  sameVisualMapping,
-  verifyVisualHit,
-} from "./visual-target";
 import { consumeVisualDragCapture } from "./visual-capture";
+import { resolveVisualRegionNow, sameVisualMapping, verifyVisualHit } from "./visual-target";
+import { isAbortError } from "./vom/capture-abort";
 
 function isOutOfProcessNode(cdp: CdpRunner, tabId: number, handle: FrameNodeHandle): boolean {
   if (!handle.frameId) return false;
@@ -80,11 +76,7 @@ export function validateDrag(p: DragParams): RpcError | null {
     (p.observation_id !== undefined && (typeof p.observation_id !== "string" || !p.observation_id))
   )
     return { code: "invalid_params", message: "invalid drag button, modifiers or observation_id" };
-  if (
-    p.capture_id !== undefined ||
-    p.image_x !== undefined ||
-    p.image_y !== undefined
-  ) {
+  if (p.capture_id !== undefined || p.image_x !== undefined || p.image_y !== undefined) {
     if (
       typeof p.capture_id !== "string" ||
       !p.capture_id ||
@@ -617,7 +609,7 @@ async function dragVisualPoint(
         await pause(params.hold_ms ?? 0);
         const started = Date.now();
         for (let step = 1; step <= steps; step++) {
-          await pause((started + (duration * step) / steps) - Date.now());
+          await pause(started + (duration * step) / steps - Date.now());
           const ratio = step / steps;
           await cdp.send(tabId, "Input.dispatchMouseEvent", {
             type: "mouseMoved",
